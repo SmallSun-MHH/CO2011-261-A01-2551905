@@ -151,10 +151,11 @@ LOAI_PREF = {"near_cs1", "near_cs2", "balanced"}
 
 def kiem_chay_va_schema(repo: Path) -> dict | None:
     seed = (repo / "data" / "seed.txt").read_text(encoding="utf-8-sig").strip()
-    rc, out = chay([sys.executable, "run_all.py", "--seed", seed], repo)
-    if rc != 0:
-        bao(HONG, "run_all.py chạy", f"thoát {rc}\n" + out[-1500:])
-        return None
+    for stg in ("m1", "m2"):
+        rc, out = chay([sys.executable, "run_all.py", "--seed", seed, "--stage", stg], repo)
+        if rc != 0:
+            bao(HONG, "run_all.py chạy", f"stage {stg} thoát {rc}\n" + out[-1500:])
+            return None
     bao(DAT, "run_all.py chạy", "thoát 0, đi hết cả m1 và m2")
 
     od = repo / "data" / "processed"

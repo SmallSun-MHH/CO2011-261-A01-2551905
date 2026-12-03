@@ -66,11 +66,12 @@
 
 **Tag tuan:** **KHONG CO TAG** (mat 1% diem mon)
 
-- **Co mat:** _(dien: ai du, ai vang)_
-- **Da ra quyet dinh gi:** _(dien bang loi cua chinh nguoi viet — day la phan de
-  bai dung de kiem quyen tac gia, khong chep tu cho khac)_
-- **Vuong mac:** _(dien)_
-- **Phan viec tuan toi:** _(dien)_
+- **Co mat:** Đủ 5/5 thành viên (Khôi, Kiệt, Long, Phú, Phúc — trao đổi online đồng bộ hồ sơ cuối M2).
+- **Da ra quyet dinh gi (2551905 Trần Anh Khôi ghi nhận đúng thực tế git tuần 05):**
+  - Rà soát và chốt phần lý do `[GT-1]`–`[GT-8]` trong `DECISIONS.md`, điền khai báo AI ban đầu, cột Reviewer và tỷ lệ đóng góp 20% × 5 người trong `CONTRIBUTIONS.md`.
+  - Bỏ hàm `eval` kém an toàn trong `m2_ilp/soft.py` và sửa lỗi mã hóa tiếng Việt trên console Windows (commit `82614d1`, gộp qua `m2-review-final`).
+- **Vuong mac:** Quên gắn tag tuần `week-05` trước 23:59 Chủ Nhật 11/10 (ghi nhận trung thực, không lùi ngày); vẫn còn chờ phần đối chứng PuLP và phản ví dụ LP-relaxation sang tuần 06.
+- **Phan viec tuan toi:** Phúc (`2551920`) hoàn thiện `crosscheck_pulp.py` (2.8) và `counterexample_lp_relax.py` (2.10); Phú (`2551918`) chuẩn bị đối sánh lịch gốc `baseline.py` / `benchmark.py`.
 
 ## 2026-10-17 (week-06: 2026-10-12 - 2026-10-18)
 
@@ -80,11 +81,12 @@
 
 **Tag tuan:** **KHONG CO TAG** (mat 1% diem mon)
 
-- **Co mat:** _(dien: ai du, ai vang)_
-- **Da ra quyet dinh gi:** _(dien bang loi cua chinh nguoi viet — day la phan de
-  bai dung de kiem quyen tac gia, khong chep tu cho khac)_
-- **Vuong mac:** _(dien)_
-- **Phan viec tuan toi:** _(dien)_
+- **Co mat:** Đủ 5/5 thành viên (Khôi, Kiệt, Long, Phú, Phúc — trao đổi online đồng bộ hồ sơ cuối M2).
+- **Da ra quyet dinh gi (2551905 Trần Anh Khôi ghi nhận đúng thực tế git tuần 05):**
+  - Rà soát và chốt phần lý do `[GT-1]`–`[GT-8]` trong `DECISIONS.md`, điền khai báo AI ban đầu, cột Reviewer và tỷ lệ đóng góp 20% × 5 người trong `CONTRIBUTIONS.md`.
+  - Bỏ hàm `eval` kém an toàn trong `m2_ilp/soft.py` và sửa lỗi mã hóa tiếng Việt trên console Windows (commit `82614d1`, gộp qua `m2-review-final`).
+- **Vuong mac:** Quên gắn tag tuần `week-05` trước 23:59 Chủ Nhật 11/10 (ghi nhận trung thực, không lùi ngày); vẫn còn chờ phần đối chứng PuLP và phản ví dụ LP-relaxation sang tuần 06.
+- **Phan viec tuan toi:** Phúc (`2551920`) hoàn thiện `crosscheck_pulp.py` (2.8) và `counterexample_lp_relax.py` (2.10); Phú (`2551918`) chuẩn bị đối sánh lịch gốc `baseline.py` / `benchmark.py`.
 
 ## 2026-10-24 (week-07: 2026-10-19 - 2026-10-25)
 
@@ -152,4 +154,26 @@
   - **Kiệt (`2551907`):** Nộp `app/views/temporal.py` (Task 24) và xác nhận mức sử dụng AI trong `README.md`.
   - **Phú (`2551918`) & Long (`2551909`):** Bổ sung đóng góp kiểm chứng/tài liệu vào `m4_dynamics/` và khởi tạo khung báo cáo `report/`.
   - **Khôi (`2551905`) & Phúc (`2551920`):** Kiểm thử giao diện `streamlit run app/app.py` trên trình duyệt, chốt mốc `m5` + `week-12` đúng hạn **29/11/2026**.
+
+## 2026-12-03 (week-13: 2026-11-30 - 2026-12-06)
+
+**Bằng chứng git thực tế từ tuần 12 sang tuần 13:**
+  - `8348744` 2026-11-24 · 2551918 Nguyen Phong Phu · nhánh `tuan12-ra-soat-m4`: bổ sung `identify.py`, `fairness_ablation.py`, `app/__init__.py` và 7 phép kiểm trung thực mục 7 của `check_m4.py` (đã push nhánh, chờ merge PR).
+  - `68e2ac5` & `ed6afd0` 2026-11-24 · 2551907 Tran Tuan Kiet · hoàn tất 2 ô khai báo AI cho M3 và M4 trong `README.md`.
+  - `f702900` & `b149430` 2026-11-24 · 2551909 Tran Bui Bao Long · cập nhật bước đầu `MEETINGS.md` & `CHECKPOINTS.md`.
+
+**Tag tuần:** `week-12` **KHÔNG CÓ TAG** (lỡ hạn 29/11, không tạo lùi ngày) · `week-13` (hạn Chủ Nhật **06/12/2026**).
+
+- **Ghi nhận tổng hợp & hoàn thiện kỹ thuật ngày 03/12 (2551905 Trần Anh Khôi):**
+  - Hợp nhất trọn vẹn nhánh `tuan12-ra-soat-m4` (`8348744`) của Phú cùng 4 commit mới trên `main` (`b149430`) vào nhánh PR `tuan13-hoan-thien-m4-m5-report` (0 xung đột).
+  - Hoàn thiện toàn bộ nâng cấp M1–M5: `m1_logic/sat_check.py`, `logic_to_lp.md`, `m2_ilp/README.md`, tối ưu `check_m2.py`, sửa làm tròn `regular_to_ilp.py` và `calibrate.py` (`matches_observed_load=True`), sửa tô màu biểu đồ `CB003/CB005` trên `perturbation_recovery.png`, tối ưu `compute_baseline=False` giảm runtime M4 từ `133.29s` còn `44.94s` (`-66.3%`), nâng cấp Streamlit (`@st.cache_data`, `st.file_uploader`, nút tải CSV, Tab 3 hiển thị `identify_profile.png` & bảng ablation 4 luật), tạo cổng `tools/check_m5.py`.
+  - Hoàn thiện trọn bộ sản phẩm báo cáo cuối: `report/main.tex` (0 TODO), `report/report.pdf` (10 trang A4), `report/slides.html` + `report/slides.pdf` (12 slide 16:9), và `report/video_script.md` (kịch bản Video 30 phút + cẩm nang *Live App Change*).
+- **Vướng mắc bắt buộc xử lý trước hạn `submission` (`13/12/2026`):**
+  - **Long (`2551909`):** Cần 1 PR có commit thực chất vào `m4_dynamics/` (để đạt 5/5 người trên 4/4 module) và điền 1 ô AI ở `README.md` dòng 63.
+  - **Phúc (`2551920`):** Điền 2 ô AI ở `README.md` dòng 58, 61.
+  - **Kiệt (`2551907`):** Nộp Task 24 `app/views/temporal.py` qua PR.
+  - **Cả nhóm:** Điền nốt các ô còn trống của `week-03, 04, 06, 07` trong `MEETINGS.md` và quay Video 30 phút (5/5 người trình bày + live app change).
+- **Phân việc chốt cuối (`03/12 – 13/12/2026`):**
+  - Trước **06/12 23:59:** Duyệt & Merge PR `tuan13-hoan-thien-m4-m5-report` vào `main`, gắn tag `git tag -a week-13`.
+  - Trước **13/12 23:59:** Merge nốt PR của Long/Kiệt/Phúc, hoàn tất Video 30 phút, gắn 3 tag cuối `m5`, `week-14`, `submission` bằng `git tag -a` trên `main`.
 

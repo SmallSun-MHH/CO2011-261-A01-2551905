@@ -17,10 +17,29 @@ from m4_dynamics.recurrence import load_or_fit_params
 from m4_dynamics.rolling_horizon import load_m2_params, run_rolling_horizon_mode
 
 
+@st.cache_data(show_spinner=False)
+def _load_json_cached(path_str: str, mtime: float) -> dict[str, Any]:
+    _ = mtime
+    return json.loads(Path(path_str).read_text(encoding="utf-8-sig"))
+
+
 def _load_json_safe(path: Path) -> dict[str, Any]:
     if path.exists():
-        return json.loads(path.read_text(encoding="utf-8-sig"))
+        return _load_json_cached(str(path), path.stat().st_mtime)
     return {}
+
+
+@st.cache_data(show_spinner=False)
+def _run_interactive_rh(instance_path_str: str, n_periods: int, gamma: float) -> dict[str, Any]:
+    params = load_m2_params(Path(instance_path_str))
+    calib = load_or_fit_params()
+    return run_rolling_horizon_mode(
+        params=params,
+        calib=calib,
+        n_periods=int(n_periods),
+        closed_loop=(gamma > 0.0),
+        gamma=float(gamma),
+    )
 
 
 def render_dynamics_tab(repo_root: Path) -> None:
@@ -52,6 +71,7 @@ def render_dynamics_tab(repo_root: Path) -> None:
         )
         return
     ident = _load_json_safe(m4_out / "identify.json")
+    ablation = _load_json_safe(m4_out / "fairness_ablation.json")
 
     eq_v = sim_data.get("equilibrium_verification", {})
     cmp_s = rh_data.get("comparison_summary", {})
@@ -63,12 +83,12 @@ def render_dynamics_tab(repo_root: Path) -> None:
     k1, k2, k3, k4 = st.columns(4)
     k1.metric(
         "Điểm bất động giải tích F*",
-        f"{eq_v.get('F_star_analytical', 1.166667):.4f}",
-        f"a={cal.get('a', 0.7605):.4f}, b={cal.get('b', 0.3393):.4f}, r={cal.get('r', 0.1397):.4f}",
+        f"{eq_v.get('F_star_analytical', float('nan')):.4f}",
+        f"a={cal.get('a', float('nan')):.4f}, b={cal.get('b', float('nan')):.4f}, r={cal.get('r', float('nan')):.4f}",
     )
     k2.metric(
-        "Sai số Hội tụ |F_N - F*|",
-        f"{eq_v.get('max_abs_err_to_F_star', 3.3e-7):.2e}",
+        "Sai số Hội tụ |F_eff,N - F*|",
+        f"{eq_v.get('max_abs_err_to_F_star', float('nan')):.2e}",
         "Đạt chuẩn Autograder (< 1e-3)",
     )
     k3.metric(
@@ -89,6 +109,7 @@ def render_dynamics_tab(repo_root: Path) -> None:
         "📈 Quỹ đạo Hội tụ F* (Closed vs Open Loop)",
         "⚖️ Công bằng Tích lũy & Hàm Lyapunov",
         "⚡ Nhiễu loạn Nghỉ ốm & Độ nhạy γ",
+        "🔬 Nhận dạng Tham số & Tách biệt Công bằng",
         "🔗 Xích Markov Khả dụng & Mô phỏng Tương tác",
     ])
 
@@ -185,6 +206,64 @@ def render_dynamics_tab(repo_root: Path) -> None:
             st.dataframe(df_sens, use_container_width=True, hide_index=True)
 
     with sub_tabs[3]:
+        col_i1, col_i2 = st.columns([1.1, 1])
+        with col_i1:
+            st.markdown("##### Hồ sơ hợp lý theo $a$ (`m4_dynamics/identify.py`)")
+            fig_id = m4_out / "identify_profile.png"
+            if fig_id.exists():
+                st.image(str(fig_id), use_column_width=True)
+            if ident:
+                xd = ident.get("xac_dinh_a", {})
+                hu = ident.get("hieu_ung_met_moi", {}).get("tai_mle", {})
+                vung_txt = " ∪ ".join(f"[{u}; {v}]" for u, v in xd.get("vung_tin_cay_95", []))
+                st.markdown(
+                    f"- **Kiểm định giãn ca (logit khử hiệu ứng ngày):** "
+                    f"$\\beta = {hu.get('beta', float('nan')):.4f}$, $z = {hu.get('z', float('nan')):.2f}$, "
+                    f"$p = {hu.get('p', float('nan')):.3f}$ tại $a_{{\\text{{MLE}}}} = {xd.get('a_mle', float('nan'))}$.\n"
+                    f"- **Vùng tin cậy 95% của $a$:** `{vung_txt}` — giá trị quy ước "
+                    f"`a = {xd.get('a_calibrate', float('nan')):.4f}` nằm "
+                    f"**{'TRONG' if xd.get('a_calibrate_trong_vung_95') else 'NGOÀI'}** vùng 95% "
+                    f"($\\Delta\\ell = {xd.get('delta_loglik_a_calibrate', float('nan')):+.2f}$)."
+                )
+            else:
+                st.warning("Chưa có `m4_dynamics/out/identify.json` — chạy `python m4_dynamics/identify.py`.")
+
+        with col_i2:
+            st.markdown("##### Tách biệt Công bằng 4 Luật (`fairness_ablation.py`)")
+            if ablation and ablation.get("luat"):
+                ab_rows = []
+                for law_name in ("OL", "W", "F", "W+F"):
+                    r_law = ablation["luat"].get(law_name, {})
+                    ab_rows.append({
+                        "Luật": law_name,
+                        "5/5 Cứng": "ĐẠT" if r_law.get("rang_buoc_cung_dat_moi_ky") else "HỎNG",
+                        "Trải tải (kỳ 60)": r_law.get("tai_tich_luy_trai"),
+                        "Max trải (kỳ 7–60)": r_law.get("tai_tich_luy_trai_max_tu_ky_7"),
+                        "Jain": round(float(r_law.get("tai_tich_luy_jain", 0.0)), 6),
+                        "Biên độ F_raw": round(float(r_law.get("F_raw_bien_do_6_ky_cuoi_max", 0.0)), 4),
+                        "|TB6(F_raw)−F*|": f"{float(r_law.get('F_raw_tb_6_ky_cuoi_lech_F_sao_max', 0.0)):.2e}",
+                    })
+                st.dataframe(pd.DataFrame(ab_rows), use_container_width=True, hide_index=True)
+                st.caption(
+                    "Luật chỉ dùng mệt mỏi thật `F` (không giữ sổ tải) vẫn chặn độ trải tải tích luỹ ≤ 2 ca "
+                    "(vòng mở: 60 ca); `F_raw` về quỹ đạo tuần hoàn chu kỳ 6 có trung bình chu kỳ khớp $F^*$."
+                )
+            else:
+                st.warning("Chưa có `m4_dynamics/out/fairness_ablation.json`.")
+
+            if ident and ident.get("do_nhay_nhieu_loan_theo_a"):
+                st.markdown("##### Độ nhạy Nhiễu loạn theo quy ước $a$")
+                df_a = pd.DataFrame(ident["do_nhay_nhieu_loan_theo_a"]).rename(columns={
+                    "a": "a",
+                    "rang_buoc_cung_dat": "5/5 Cứng",
+                    "vot_lo_so_voi_F_sao": "Vọt lố",
+                    "hoi_phuc_ky_1e-2": "Hồi phục (kỳ)",
+                    "can_ly_thuyet_1e-2": "Cận LT",
+                    "chenh_tai_tich_luy_cuoi": "Chênh tải cuối",
+                })[["a", "5/5 Cứng", "Vọt lố", "Hồi phục (kỳ)", "Cận LT", "Chênh tải cuối"]]
+                st.dataframe(df_a, use_container_width=True, hide_index=True)
+
+    with sub_tabs[4]:
         col_m1, col_m2 = st.columns([1.15, 1])
         with col_m1:
             st.markdown("##### Kiểm chứng chéo Xích Markov 3 trạng thái khả dụng (`Rest`, `Day`, `Night`)")
@@ -196,28 +275,24 @@ def render_dynamics_tab(repo_root: Path) -> None:
                 st.dataframe(df_p, use_container_width=True)
                 pi_dict = mc.get("stationary_distribution_pi", {})
                 st.markdown(
-                    f"- **Phân phối dừng $\\pi$:** `Rest = {pi_dict.get('Rest (-)', 0.7520):.4f}`, "
-                    f"`Day (M/A) = {pi_dict.get('Day (M/A)', 0.1687):.4f}`, "
-                    f"`Night (N) = {pi_dict.get('Night (N)', 0.0792):.4f}`\n"
+                    f"- **Phân phối dừng $\\pi$:** `Rest = {pi_dict.get('Rest (-)', float('nan')):.4f}`, "
+                    f"`Day (M/A) = {pi_dict.get('Day (M/A)', float('nan')):.4f}`, "
+                    f"`Night (N) = {pi_dict.get('Night (N)', float('nan')):.4f}`\n"
                     f"- **Liên hệ với $a$ của M4-A:** $\\pi_{{\\mathrm{{Rest}}}} = {pi_dict.get('Rest (-)', float('nan')):.4f}$, "
                     f"$a = {mc.get('consistency_with_m4_decay_a', {}).get('calibrated_decay_a', float('nan')):.4f}$ — gần nhau vì "
                     f"$a$ được định nghĩa là tỷ lệ ngày nghỉ trên chính các chuỗi này (không phải kiểm chứng độc lập).\n"
-                    f"- **Tốc độ trộn (Mixing Time):** SLEM $|\\lambda_2| = {mc.get('SLEM_abs_lambda_2', 0.1607):.4f} < 1$ "
-                    f"· hội tụ ngưỡng $10^{{-6}}$ chỉ sau **$k = {mc.get('mixing_time_tv_1e_6', 8)}$ bước**."
+                    f"- **Tốc độ trộn (Mixing Time):** SLEM $|\\lambda_2| = {mc.get('SLEM_abs_lambda_2', float('nan')):.4f} < 1$ "
+                    f"· hội tụ ngưỡng $10^{{-6}}$ chỉ sau **$k = {mc.get('mixing_time_tv_1e_6')}$ bước**."
                 )
         with col_m2:
             st.markdown("##### 🎛️ Chạy thử nghiệm Rolling-Horizon Tương tác")
             live_gamma = st.slider("Chọn hệ số phản hồi γ:", 0.0, 2.0, 1.40, 0.10)
             live_n = st.slider("Số kỳ mô phỏng N:", 12, 48, 24, 6)
             if st.button("Chạy mô phỏng Rolling-Horizon trực tiếp", type="primary"):
-                params = load_m2_params(repo_root / "data" / "instance_slice.json")
-                calib = load_or_fit_params()
-                live_res = run_rolling_horizon_mode(
-                    params=params,
-                    calib=calib,
-                    n_periods=int(live_n),
-                    closed_loop=(live_gamma > 0.0),
-                    gamma=float(live_gamma),
+                live_res = _run_interactive_rh(
+                    str(repo_root / "data" / "instance_slice.json"),
+                    int(live_n),
+                    float(live_gamma),
                 )
                 fin_s = live_res["final_summary"]
                 st.success(

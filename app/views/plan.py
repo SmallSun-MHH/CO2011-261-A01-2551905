@@ -13,18 +13,72 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
+from m1_logic.cnf_encoder import solve_sat
 from m2_ilp.baseline import chi_so, trich_baseline
 from m2_ilp.model import build_params, solve_week
-from m2_ilp.preprocess import run as run_preprocess
+from m2_ilp.preprocess import (
+    extract_params_from_instance,
+    generate_location_preferences,
+    make_rng,
+)
+
+
+@st.cache_data(show_spinner=False)
+def _load_json_cached(path_str: str, mtime: float) -> dict[str, Any]:
+    _ = mtime
+    return json.loads(Path(path_str).read_text(encoding="utf-8-sig"))
 
 
 def _load_json_safe(path: Path) -> dict[str, Any]:
     if path.exists():
-        return json.loads(path.read_text(encoding="utf-8-sig"))
+        return _load_json_cached(str(path), path.stat().st_mtime)
     return {}
 
 
-def render_plan_tab(repo_root: Path, seed_int: int = 43003334) -> None:
+@st.cache_data(show_spinner=False)
+def _prepare_params_in_memory(instance_json: str, seed_int: int) -> dict[str, Any]:
+    """Dựng dict params M2 hoàn toàn trong bộ nhớ (có cache, KHÔNG ghi đè đĩa mỗi lần rerun)."""
+    instance = json.loads(instance_json)
+    p_obj = extract_params_from_instance(instance)
+    prefs = generate_location_preferences(p_obj.I, p_obj.campuses, make_rng(seed_int))
+    m2_data = {
+        "I": p_obj.I,
+        "J": p_obj.J,
+        "capacity": p_obj.capacity,
+        "busy": p_obj.busy,
+        "campus": p_obj.campus,
+        "preferences": prefs,
+    }
+    return build_params(instance, m2_data)
+
+
+@st.cache_data(show_spinner=False)
+def _run_sat_cached(instance_json: str) -> dict[str, Any]:
+    return solve_sat(json.loads(instance_json))
+
+
+@st.cache_data(show_spinner=False)
+def _solve_scenario_cached(
+    instance_json: str,
+    seed_int: int,
+    unavailable_tuple: tuple[str, ...],
+    custom_max_load: int,
+) -> dict[str, Any]:
+    base_params = _prepare_params_in_memory(instance_json, seed_int)
+    sim_params = copy.deepcopy(base_params)
+    for i_id in sim_params["I"]:
+        sim_params["max_load"][i_id] = int(custom_max_load)
+    for s_id in unavailable_tuple:
+        for j_id in sim_params["J"]:
+            sim_params["busy"][f"{s_id}|{j_id}"] = True
+    return solve_week(sim_params, seed_int=seed_int, verbose=False)
+
+
+def render_plan_tab(
+    repo_root: Path,
+    seed_int: int = 43003334,
+    custom_instance: dict[str, Any] | None = None,
+) -> None:
     """Hiển thị Tab 1: Kết quả M1 (SAT/UNSAT/MUS) và M2 (CP-SAT 2 pha vs Lịch gốc)."""
     st.subheader("1. Tổng quan Khả thi Logic (M1) & Tối ưu hóa Lịch trực (M2)")
 
@@ -32,37 +86,49 @@ def render_plan_tab(repo_root: Path, seed_int: int = 43003334) -> None:
     m1_mus_path = repo_root / "m1_logic" / "out" / "unsat_core.json"
     m2_sol_path = repo_root / "m2_ilp" / "out" / "solution.json"
 
-    instance = _load_json_safe(inst_path)
-    m1_mus = _load_json_safe(m1_mus_path)
-    m2_sol = _load_json_safe(m2_sol_path)
+    using_custom = custom_instance is not None
+    instance = custom_instance if using_custom else _load_json_safe(inst_path)
+    m1_mus = {} if using_custom else _load_json_safe(m1_mus_path)
+    precomputed_m2 = {} if using_custom else _load_json_safe(m2_sol_path)
 
     if not instance:
         st.error("Chưa tìm thấy `data/instance_slice.json`. Hãy chạy `python run_all.py --seed 43003334` trước.")
         return
 
-    if not m1_mus:
+    if not using_custom and not m1_mus:
         # Tuần 12: không hiển thị "SAT", N*=14… mặc định khi chưa có kết quả M1 thật.
         st.error("Chưa có `m1_logic/out/unsat_core.json`. Chạy `python run_all.py --stage m1` rồi tải lại trang.")
         return
 
-    m2_data = run_preprocess(instance, seed_int=seed_int)
-    base_params = build_params(instance, m2_data)
-    if not m2_sol:
-        m2_sol = solve_week(base_params, seed_int=seed_int, verbose=False)
+    instance_json = json.dumps(instance, ensure_ascii=False, sort_keys=True)
+    base_params = _prepare_params_in_memory(instance_json, seed_int)
+
+    if precomputed_m2 and not using_custom:
+        m2_sol = precomputed_m2
+    else:
+        m2_sol = _solve_scenario_cached(instance_json, seed_int, (), 2)
 
     base_metrics = chi_so(base_params, trich_baseline(instance), seed_int)
 
     # ---- Hàng KPI tổng hợp M1 & M2 ----
     c1, c2, c3, c4 = st.columns(4)
-    sat_ok = m1_mus.get("lat_nguyen_ban_sat", True)
-    mus_list = m1_mus.get("unsat_core", [])
-    n_star = m1_mus.get("phep_siet", {}).get("nguong_N_sao", 14)
-    n_busy = m1_mus.get("busy_suy_ra_tu_baseline", len(instance.get("busy", [])))
-    c1.metric(
-        "Trạng thái M1 (SAT & MUS)",
-        f"{'SAT' if sat_ok else 'UNSAT'} (5/5 Cứng)",
-        f"Busy={n_busy} cặp · MUS={len(mus_list)} nhóm (N*={n_star}/18)",
-    )
+    if using_custom:
+        sat_live = _run_sat_cached(instance_json)
+        c1.metric(
+            "Trạng thái M1 (SAT trực tiếp)",
+            f"{sat_live['status']} (CSV tải lên)",
+            f"{sat_live['stats']['num_vars']} biến · {sat_live['stats']['num_clauses']} mệnh đề",
+        )
+    else:
+        sat_ok = m1_mus.get("lat_nguyen_ban_sat", True)
+        mus_list = m1_mus.get("unsat_core", [])
+        n_star = m1_mus.get("phep_siet", {}).get("nguong_N_sao", 14)
+        n_busy = m1_mus.get("busy_suy_ra_tu_baseline", len(instance.get("busy", [])))
+        c1.metric(
+            "Trạng thái M1 (SAT & MUS)",
+            f"{'SAT' if sat_ok else 'UNSAT'} (5/5 Cứng)",
+            f"Busy={n_busy} cặp · MUS={len(mus_list)} nhóm (N*={n_star}/18)",
+        )
     base_obj = float(base_metrics.get("phat_co_trong_so", 7.74))
     sol_obj = float(m2_sol.get("objective", 3.99))
     c2.metric(
@@ -105,14 +171,20 @@ def render_plan_tab(repo_root: Path, seed_int: int = 43003334) -> None:
             help="Ngưỡng mềm S2 phạt khi số ca của một giám thị vượt quá MaxLoad.",
         )
 
-    sim_params = copy.deepcopy(base_params)
-    for i_id in sim_params["I"]:
-        sim_params["max_load"][i_id] = int(custom_max_load)
-    for s_id in unavailable_staff:
-        for j_id in sim_params["J"]:
-            sim_params["busy"][f"{s_id}|{j_id}"] = True
-
-    live_sol = solve_week(sim_params, seed_int=seed_int, verbose=False)
+    is_default_scenario = (not unavailable_staff) and (int(custom_max_load) == 2)
+    if is_default_scenario:
+        live_sol = m2_sol
+        sim_params = base_params
+    else:
+        live_sol = _solve_scenario_cached(
+            instance_json, seed_int, tuple(sorted(unavailable_staff)), int(custom_max_load)
+        )
+        sim_params = copy.deepcopy(base_params)
+        for i_id in sim_params["I"]:
+            sim_params["max_load"][i_id] = int(custom_max_load)
+        for s_id in unavailable_staff:
+            for j_id in sim_params["J"]:
+                sim_params["busy"][f"{s_id}|{j_id}"] = True
 
     if not live_sol.get("feasible", False):
         st.error(
@@ -120,10 +192,10 @@ def render_plan_tab(repo_root: Path, seed_int: int = 43003334) -> None:
             f"Khi {len(unavailable_staff)} giám thị vắng mặt ({', '.join(unavailable_staff)}), "
             f"5 ràng buộc cứng (H1–H5) mâu thuẫn! Hai ca trùng giờ lúc 13g00 "
             f"(`20260528_3@Cơ sở 1` cần 1 và `20260528_3@Cơ sở 2` cần 14) đòi hỏi ít nhất **15 giám thị khác nhau**, "
-            f"trong khi số giám thị khả dụng còn lại ({18 - len(unavailable_staff)} người) hoặc bị kẹt lịch bận H2 không đáp ứng đủ."
+            f"trong khi số giám thị khả dụng còn lại ({len(base_params['I']) - len(unavailable_staff)} người) hoặc bị kẹt lịch bận H2 không đáp ứng đủ."
         )
     else:
-        if unavailable_staff or custom_max_load != 2:
+        if not is_default_scenario:
             st.success(
                 f"**Kịch bản KHẢ THI ({live_sol['status']}):** "
                 f"Đã giải lại trực tiếp trong `{live_sol['runtime_s']*1000:.1f} ms` · "
@@ -132,7 +204,7 @@ def render_plan_tab(repo_root: Path, seed_int: int = 43003334) -> None:
                 f"Tự kiểm 5/5 ràng buộc cứng: **{'ĐẠT' if live_sol['kiem_rang_buoc_cung']['tat_ca_dat'] else 'HỎNG'}**."
             )
 
-        # ---- Hiển thị Ma trận phân công 18 x 6 ----
+        # ---- Hiển thị Ma trận phân công ----
         st.markdown("#### 📋 Bảng Phân công Chi tiết Giám thị × Ca thi (`x[i, j] ∈ {0, 1}`)")
         assigned_set = {(i, j) for i, j in live_sol["assignment"]}
         rows = []
@@ -159,6 +231,12 @@ def render_plan_tab(repo_root: Path, seed_int: int = 43003334) -> None:
 
         df_assign = pd.DataFrame(rows)
         st.dataframe(df_assign, use_container_width=True, hide_index=True)
+        st.download_button(
+            label="📥 Tải lịch phân công hiện tại (CSV)",
+            data=df_assign.to_csv(index=False).encode("utf-8-sig"),
+            file_name="iap_schedule_plan.csv",
+            mime="text/csv",
+        )
 
         # ---- Đối sánh trực quan CP-SAT vs Lịch gốc (Baseline) ----
         st.markdown("#### 📊 Đối sánh Phân phối Tải: CP-SAT 2 Pha (Lexicographic) vs Lịch gốc (Baseline)")
@@ -230,4 +308,4 @@ def render_plan_tab(repo_root: Path, seed_int: int = 43003334) -> None:
                 st.caption("Kết quả kiểm chứng xóa từng phần tử khỏi MUS:")
                 st.dataframe(pd.DataFrame(kc_tt), use_container_width=True, hide_index=True)
         else:
-            st.info("Chưa có dữ liệu `m1_logic/out/unsat_core.json`.")
+            st.info("Chế độ dữ liệu tải lên hoặc chưa có `m1_logic/out/unsat_core.json`.")

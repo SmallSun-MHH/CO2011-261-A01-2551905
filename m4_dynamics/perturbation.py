@@ -79,6 +79,7 @@ def run_perturbation_experiment(
     shock_duration: int = 2,
     shocked_invigilators: tuple[str, ...] = ("CB003", "CB005"),
     fatigue_impulse: float = 0.85,
+    compute_baseline: bool = True,
 ) -> dict[str, Any]:
     """Chạy mô phỏng vòng đóng có nhiễu loạn tại kỳ shock_start+1 .. shock_start+shock_duration."""
     inv_ids = list(params["I"])
@@ -92,14 +93,36 @@ def run_perturbation_experiment(
     rng = np.random.default_rng(SEED_INT)
     f0 = np.clip(f_star + rng.uniform(-0.45, 0.55, size=n_inv), 0.1, 2.8)
 
-    # Chạy đường cơ sở không nhiễu (unperturbed baseline) để đối chiếu
-    baseline = run_rolling_horizon_mode(
-        params=params,
-        calib=calib,
-        n_periods=n_periods,
-        closed_loop=True,
-        initial_fatigue=f0,
-    )
+    # Tái sử dụng đường cơ sở không nhiễu từ rolling_horizon.json nếu khớp tham số
+    # để tránh giải lặp 60 lần CP-SAT giống hệt nhau; cho phép tắt nếu caller không dùng baseline
+    baseline = None
+    if compute_baseline:
+        rh_cache_path = OUT_DIR / "rolling_horizon.json"
+        if rh_cache_path.exists():
+            try:
+                cached = json.loads(rh_cache_path.read_text(encoding="utf-8"))
+                cp = cached.get("calibration_params", {})
+                c_f0 = cached.get("initial_fatigue", [])
+                if (
+                    int(cached.get("n_periods", -1)) == n_periods
+                    and abs(float(cp.get("a", -1)) - a) < 1e-12
+                    and abs(float(cp.get("b", -1)) - b) < 1e-12
+                    and abs(float(cp.get("r", -1)) - r) < 1e-12
+                    and len(c_f0) == len(f0)
+                    and float(np.max(np.abs(np.asarray(c_f0, dtype=float) - f0))) < 1e-5
+                ):
+                    baseline = cached["closed_loop"]
+            except Exception:
+                baseline = None
+
+        if baseline is None:
+            baseline = run_rolling_horizon_mode(
+                params=params,
+                calib=calib,
+                n_periods=n_periods,
+                closed_loop=True,
+                initial_fatigue=f0,
+            )
 
     f_eff = f0.copy()
     cum_load = np.zeros(n_inv, dtype=int)
@@ -172,8 +195,6 @@ def run_perturbation_experiment(
             window_avg_load = (
                 np.sum(recent_loads, axis=0) + pad_count * float(calib["l_bar"])
             ) / float(cycle_w)
-        elif step >= shock_start + shock_duration + cycle_w and (int(np.max(cum_load) - np.min(cum_load)) <= 1):
-            window_avg_load = np.mean(recent_loads, axis=0)
         else:
             window_avg_load = np.mean(recent_loads, axis=0)
 
@@ -182,9 +203,12 @@ def run_perturbation_experiment(
         f_eff = np.array([f_eff_next[i_id] for i_id in inv_ids], dtype=float)
         history_f_eff.append([round(float(x), 6) for x in f_eff])
 
-        base_f_step = np.asarray(baseline["history_fatigue_eff"][step + 1], dtype=float)
         dev_from_f_star = float(np.max(np.abs(f_eff - f_star)))
-        dev_from_baseline = float(np.max(np.abs(f_eff - base_f_step)))
+        if baseline is not None:
+            base_f_step = np.asarray(baseline["history_fatigue_eff"][step + 1], dtype=float)
+            dev_from_baseline = float(np.max(np.abs(f_eff - base_f_step)))
+        else:
+            dev_from_baseline = dev_from_f_star
 
         period_records.append({
             "period": step + 1,
@@ -248,7 +272,7 @@ def run_perturbation_experiment(
         "final_max_dev_from_F_star": period_records[-1]["max_dev_from_F_star"],
         "final_cum_load_spread": period_records[-1]["cum_load_spread"],
         "history_fatigue_perturbed": history_f_eff,
-        "history_fatigue_baseline": baseline["history_fatigue_eff"],
+        "history_fatigue_baseline": baseline["history_fatigue_eff"] if baseline is not None else [],
         "period_records": period_records,
     }
 
@@ -394,6 +418,7 @@ def plot_perturbation_and_sensitivity(
     sens_res: list[dict[str, Any]],
     f_star: float,
     out_path: Path,
+    invigilator_ids: list[str] | None = None,
 ) -> None:
     """Vẽ biểu đồ 3 panel: (A) Quỹ đạo bị nhiễu & hồi phục, (B) Độ lệch ||Delta F||_inf,
     (C) Chuyển pha độ nhạy theo hệ số phản hồi gamma."""
@@ -406,23 +431,40 @@ def plot_perturbation_and_sensitivity(
 
     shock_start = int(pert_res["shock_config"]["shock_start_period"])
     shock_end = int(pert_res["shock_config"]["shock_end_period"])
+    shocked_ids = list(pert_res["shock_config"]["shocked_invigilators"])
+    shocked_set = set(shocked_ids)
 
     fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.8))
 
     # Panel A: Quỹ đạo mệt mỏi khi có cú sốc nghỉ ốm ở kỳ 19-20
     ax0 = axes[0]
+    shocked_labeled = False
+    normal_labeled = False
+    # Vẽ nhóm thường trước, nhóm bị sốc vẽ sau (zorder cao hơn) để nổi bật rõ ràng
     for idx in range(f_pert.shape[1]):
-        is_shocked = idx in (2, 4)  # CB003, CB005
-        ax0.plot(
-            steps,
-            f_pert[:, idx],
-            color="#d62728" if is_shocked else "#1f77b4",
-            alpha=0.85 if is_shocked else 0.38,
-            linewidth=1.8 if is_shocked else 1.1,
-            label="CB003, CB005 (nghỉ ốm đột xuất + xung mệt mỏi)" if idx == 2 else (
-                "16 giám thị còn lại (gánh tải thay)" if idx == 0 else None
-            ),
+        is_shocked = (
+            invigilator_ids[idx] in shocked_set
+            if invigilator_ids is not None and idx < len(invigilator_ids)
+            else idx in (0, 1)
         )
+        if not is_shocked:
+            lbl = None
+            if not normal_labeled:
+                lbl = f"{f_pert.shape[1] - len(shocked_set)} giám thị còn lại (gánh tải thay)"
+                normal_labeled = True
+            ax0.plot(steps, f_pert[:, idx], color="#1f77b4", alpha=0.38, linewidth=1.1, label=lbl, zorder=2)
+    for idx in range(f_pert.shape[1]):
+        is_shocked = (
+            invigilator_ids[idx] in shocked_set
+            if invigilator_ids is not None and idx < len(invigilator_ids)
+            else idx in (0, 1)
+        )
+        if is_shocked:
+            lbl = None
+            if not shocked_labeled:
+                lbl = f"{', '.join(shocked_ids)} (nghỉ ốm đột xuất + xung mệt mỏi)"
+                shocked_labeled = True
+            ax0.plot(steps, f_pert[:, idx], color="#d62728", alpha=0.90, linewidth=2.0, label=lbl, zorder=4)
     ax0.axvspan(shock_start, shock_end, color="#ff9896", alpha=0.35, label="Tâm chấn nhiễu (kỳ 19–20)")
     ax0.axhline(f_star, color="#2ca02c", linestyle="--", linewidth=1.8, label=f"Điểm bất động $F^* \\approx {f_star:.4f}$")
     ax0.set_title("A. Quỹ đạo $F_{i,n}$ trước, trong & sau cú sốc", fontsize=10.5, fontweight="bold")
@@ -500,7 +542,9 @@ def run_all_perturbation_analyses(
     markov_res = analyze_availability_markov_chain(ROOT, a=float(calib["a"]))
 
     fig_path = OUT_DIR / "perturbation_recovery.png"
-    plot_perturbation_and_sensitivity(pert_res, sens_res, f_star, fig_path)
+    plot_perturbation_and_sensitivity(
+        pert_res, sens_res, f_star, fig_path, invigilator_ids=list(params["I"])
+    )
 
     payload = {
         "module": "m4_dynamics.perturbation",
