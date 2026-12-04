@@ -38,9 +38,10 @@ def run(quiet=False):
         inst = json.load(f)
         
     n_inv = len(inst["invigilators"])
-    # Tính tổng số ca thi (cộng tổng capacity)
-    total_cap = sum(int(v) for k, v in inst["capacity"].items() if k in inst.get("campus_of", {}))
-    max_load_ref = 2 # Ngưỡng mệt mỏi theo đề bài
+    # Tính tổng số ca thi có cơ sở xác định (tuân thủ H4 — bỏ qua ca campus=None)
+    total_cap = sum(int(v) for k, v in inst["capacity"].items() if inst.get("campus_of", {}).get(k))
+    max_loads = list(inst.get("max_load", {}).values())
+    max_load_ref = int(round(sum(max_loads) / len(max_loads))) if max_loads else 2
     
     l_bar = total_cap / n_inv
     rho_bar = max_load_ref - l_bar
@@ -54,13 +55,15 @@ def run(quiet=False):
     work_days = sum(sum(1 for ch in s if ch != "-") for s in strings.values())
     rest_days = total_days - work_days
     
-    # Quy ước: a = tỷ lệ ngày nghỉ (không phải ước lượng hợp lý cực đại — xem identify.py)
-    a = rest_days / total_days
+    # Quy ước: a = tỷ lệ ngày nghỉ (không phải ước lượng hợp lý cực đại — xem identify.py).
+    # Làm tròn a, r trước khi giải b để giá trị đọc lại từ JSON vẫn giữ đúng đẳng thức F* = l_bar.
+    a_raw = rest_days / total_days
+    a = round(a_raw, 6)
     
     # 3. Chọn r theo quy ước, rồi GIẢI b từ ràng buộc chuẩn hoá F* = l_bar.
     #    (Đây không phải phép fit: với b như dưới, F* = l_bar đúng cho mọi a, r.)
-    r = (1.0 - a) * (l_bar / max_load_ref)
-    b = (1.0 - a) + r * (rho_bar / l_bar)
+    r = round((1.0 - a) * (l_bar / max_load_ref), 6)
+    b = round((1.0 - a) + r * (rho_bar / l_bar), 8)
     
     f_star = (b * l_bar - r * rho_bar) / (1.0 - a)
     
@@ -69,9 +72,9 @@ def run(quiet=False):
     params = {
         "source": "empirical_fit_from_real_data",
         "calibrated_by": "m4_dynamics/calibrate.py",
-        "a": round(a, 6),
-        "b": round(b, 8),
-        "r": round(r, 6),
+        "a": a,
+        "b": b,
+        "r": r,
         "l_bar": round(l_bar, 8),
         "rho_bar": round(rho_bar, 8),
         "max_load_ref": max_load_ref,
@@ -91,7 +94,7 @@ def run(quiet=False):
             "total_person_days": total_days,
             "work_person_days": work_days,
             "rest_person_days": rest_days,
-            "empirical_rest_ratio_a": round(a, 6)
+            "empirical_rest_ratio_a": round(a_raw, 6)
         }
     }
     

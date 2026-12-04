@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Slides Thuyết trình CO2011 — IAP (CO2011-261-A01-2551905)</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #0f172a;
+    color: #0f172a;
+  }
+  .slide {
+    width: 13.333in;
+    height: 7.5in;
+    background: #ffffff;
+    padding: 0.55in 0.72in 0.52in 0.72in;
+    position: relative;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .slide.dark {
+    background: #0f2744;
+    color: #f8fafc;
+  }
+  .hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 2px solid #0f2744;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+  .slide.dark .hdr { border-bottom-color: #38bdf8; }
+  .tag {
+    font-size: 12pt;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #b91c1c;
+  }
+  .slide.dark .tag { color: #7dd3fc; }
+  h1 {
+    font-size: 26pt;
+    margin: 2px 0 0 0;
+    color: #0f2744;
+    line-height: 1.15;
+  }
+  .slide.dark h1 { color: #ffffff; font-size: 34pt; }
+  h2 { font-size: 16pt; color: #1e3a5f; margin: 0 0 8px 0; }
+  .body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-top: 3.5px solid #0f2744;
+    padding: 14px 16px;
+    border-radius: 4px;
+  }
+  .card.accent { border-top-color: #b91c1c; background: #fef2f2; }
+  .card.ok { border-top-color: #15803d; background: #f0fdf4; }
+  .kpi-val { font-size: 26pt; font-weight: 800; color: #0f2744; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .kpi-lbl { font-size: 11pt; color: #475569; margin-top: 4px; }
+  ul { margin: 4px 0; padding-left: 20px; font-size: 13.5pt; line-height: 1.48; }
+  li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12pt; }
+  th { background: #0f2744; color: #fff; padding: 7px 9px; text-align: left; }
+  td { padding: 6.5px 9px; border-bottom: 1px solid #e2e8f0; font-variant-numeric: tabular-nums; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .num { text-align: right; }
+  code { font-family: "Consolas", monospace; background: #e2e8f0; padding: 1px 5px; border-radius: 3px; font-size: 11.5pt; color: #0f172a; }
+  .slide.dark code { background: #1e3a5f; color: #bae6fd; }
+  .img-wrap { text-align: center; }
+  .img-wrap img { max-width: 100%; max-height: 4.75in; border: 1px solid #cbd5e1; }
+  .ftr {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10pt;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 6px;
+    margin-top: 10px;
+  }
+  .slide.dark .ftr { color: #94a3b8; border-top-color: #1e3a5f; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1 -->
+<section class="slide dark">
+  <div class="hdr">
+    <span class="tag">CO2011 — Mô hình hóa Toán học · HK261</span>
+    <span style="color:#94a3b8;font-size:12pt;">HCMUT · Khoa KHMT &amp; KTMT</span>
+  </div>
+  <div class="body">
+    <h1 style="margin-bottom:14px;">Bài toán Phân công Giám thị Coi thi (IAP)</h1>
+    <p style="font-size:17pt;color:#cbd5e1;margin:0 0 28px 0;">
+      Logic Vị từ &amp; SAT → Quy hoạch Nguyên CP-SAT → Ô-tô-mát Hữu hạn → Hệ Động lực Rời rạc → Web App Streamlit
+    </p>
+    <div class="grid2">
+      <div style="background:#163356;padding:18px 20px;border-left:4px solid #38bdf8;border-radius:4px;">
+        <div style="font-size:11pt;color:#7dd3fc;text-transform:uppercase;font-weight:700;">Thông tin nhóm</div>
+        <p style="font-size:13.5pt;margin:8px 0 0 0;line-height:1.6;">
+          <strong>Team ID:</strong> <code>CO2011-261-A01-2551905</code><br>
+          <strong>Seed:</strong> <code>43003334</code><br>
+          <strong>Trọng số mềm:</strong> <code>[0.71, 1.62, 1.33]</code>
+        </p>
+      </div>
+      <div style="background:#163356;padding:18px 20px;border-left:4px solid #f59e0b;border-radius:4px;">
+        <div style="font-size:11pt;color:#fcd34d;text-transform:uppercase;font-weight:700;">5 Thành viên</div>
+        <p style="font-size:13pt;margin:8px 0 0 0;line-height:1.55;">
+          2551905 Trần Anh Khôi · 2551907 Trần Tuấn Kiệt<br>
+          2551909 Trần Bùi Bảo Long · 2551918 Nguyễn Phong Phú<br>
+          2551920 Nguyễn Quang Phúc
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Reproduce: <code>python run_all.py --seed 43003334</code></span><span>1 / 12</span></div>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide">
+  <div class="hdr">
+    <div><div class="tag">Tổng quan &amp; Dữ liệu thực tế</div><h1>Bài toán IAP và Kiến trúc Tích hợp M1–M5</h1></div>
+  </div>
+  <div class="body">
+    <div class="grid4" style="margin-bottom:20px;">
+      <div class="card"><div class="kpi-val">73 × 27</div><div class="kpi-lbl">Giám thị × Ngày thi thực tế (769 phiên, 472 ngày-công)</div></div>
+      <div class="card"><div class="kpi-val">18 × 6</div><div class="kpi-lbl">Lát ngày cao điểm 28/05/2026 (21 lượt gán, 15 Busy)</div></div>
+      <div class="card ok"><div class="kpi-val">100%</div><div class="kpi-lbl">Tái lập tất định từ <code>seed = 43003334</code></div></div>
+      <div class="card"><div class="kpi-val">5 Cổng</div><div class="kpi-lbl">Tự kiểm định độc lập <code>check_m1..m5.py</code></div></div>
+    </div>
+    <table>
+      <thead><tr><th>Mô-đun</th><th>Câu hỏi cốt lõi</th><th>Đầu ra chính đã kiểm chứng</th></tr></thead>
+      <tbody>
+        <tr><td><strong>M1: Logic</strong></td><td>Lịch có khả thi không? Nếu vô nghiệm thì do luật nào?</td><td>SAT 21 lượt gán (0.005s); MUS tối thiểu 2 nhóm tại N* = 14/18</td></tr>
+        <tr><td><strong>M2: ILP</strong></td><td>Lịch tối ưu vượt lịch gốc ra sao?</td><td>CP-SAT thắng 7/8 chỉ số (Obj 3.99 vs 7.74, −48.4%); khớp PuLP 60/60</td></tr>
+        <tr><td><strong>M3: Automata</strong></td><td>Làm sao ép luật giãn ca theo chuỗi ngày vào ILP?</td><td>DFA tối thiểu 155 trạng thái (11.935 cặp Myhill–Nerode); 73/73 đạt 4 luật</td></tr>
+        <tr><td><strong>M4: Dynamics</strong></td><td>Xoay vòng 60 kỳ có cân bằng tải &amp; chịu được sốc không?</td><td>Spread 60 → 0 ca; luật F riêng ≤ 2 ca; hồi phục sau sốc 5/5 cứng</td></tr>
+        <tr><td><strong>M5: Web App</strong></td><td>Ra quyết định &amp; thử kịch bản What-If trực tiếp?</td><td>Streamlit 3 tab, upload CSV, 0 ngoại lệ, 0 ghi đĩa</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ftr"><span>CO2011-261-A01-2551905</span><span>2 / 12</span></div>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide">
+  <div class="hdr">
+    <div><div class="tag">Module 1 · Logic &amp; SAT</div><h1>Đặc tả FOL, Mã hóa <code>seqcounter</code> và Lõi MUS</h1></div>
+  </div>
+  <div class="body grid2">
+    <div>
+      <h2>5 Ràng buộc cứng (H1–H5)</h2>
+      <ul>
+        <li><strong>H1 (Không trùng ca):</strong> Overlap(j,k) ∧ Assign(i,j) → ¬Assign(i,k).</li>
+        <li><strong>H2 (Lịch bận):</strong> Busy(i,j) → ¬Assign(i,j) (15 cặp suy từ lịch gốc).</li>
+        <li><strong>H3 &amp; H4:</strong> Đủ điều kiện <code>Eligible</code> &amp; có cơ sở xác định <code>AtCampus</code>.</li>
+        <li><strong>H5 (Đúng sĩ số):</strong> (∃<sup>=C<sub>j</sub></sup> i) Assign(i,j).</li>
+      </ul>
+      <div class="card accent" style="margin-top:12px;">
+        <strong>Vì sao không dùng CNF vét cạn (binomial)?</strong><br>
+        Riêng <em>at-most-2</em> trên 18 người tốn <strong>C(18,3) = 816 mệnh đề / ca</strong>. Dùng <code>seqcounter</code> O(|I|·C<sub>j</sub>) → cả lát chỉ còn <strong>378 biến, 641 mệnh đề</strong>.
+      </div>
+    </div>
+    <div>
+      <h2>Kết quả SAT &amp; Deletion-based MUS</h2>
+      <table>
+        <thead><tr><th>Phép thử</th><th>Kết quả</th></tr></thead>
+        <tbody>
+          <tr><td>Lát gốc (18 người, 6 ca)</td><td><strong>SAT</strong> · 21 lượt gán · 0.005s</td></tr>
+          <tr><td>Ngưỡng bất khả thỏa</td><td><strong>N* = 14 / 18</strong> giám thị</td></tr>
+          <tr><td>Lõi MUS tối thiểu</td><td><strong>2 nhóm:</strong> <code>AVAIL[CB010@CS2]</code> &amp; <code>CAP_GE[CS2≥14]</code></td></tr>
+          <tr><td>Chứng minh tối thiểu</td><td><strong>3/3 ĐẠT</strong> (bỏ 1 trong 2 → SAT)</td></tr>
+          <tr><td>Cầu nối Logic → LP</td><td><code>bang_logic_to_lp.py</code>: LP khớp SAT (a<sub>1</sub>=0, a<sub>2</sub>=1)</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:11.5pt;color:#475569;margin-top:10px;">
+        <strong>Kết luận vận hành (M1/Q2):</strong> Lát siết bất khả thỏa; phải nới lỏng ít nhất 1 quy định trong lõi MUS — không hàm mục tiêu hay LP relaxation nào cứu được.
+      </p>
+    </div>
+  </div>
+  <div class="ftr"><span>Chủ trì trình bày: Long (1.1) · Khôi/Kiệt (1.2) · Phúc (1.3)</span><span>3 / 12</span></div>
+</section>
+
+<!-- SLIDE 4 -->
+<section class="slide">
+  <div class="hdr">
+    <div><div class="tag">Module 2 · LP / ILP</div><h1>CP-SAT Từ điển 2 Pha vs Lịch gốc &amp; Đối chứng PuLP</h1></div>
+  </div>
+  <div class="body grid2">
+    <div>
+      <h2>Mô hình Từ điển 2 Pha (108 biến nhị phân)</h2>
+      <ul>
+        <li><strong>Pha 1 (Min-Max):</strong> min t với t ≥ ℓ<sub>i</sub> → chứng minh <strong>t* = 2</strong>.</li>
+        <li><strong>Pha 2 (L1 + Phạt mềm):</strong> cố định ℓ<sub>i</sub> ≤ t*, tối thiểu hóa <code>1.33·L1 + 0.71·S1 + 1.62·S2 + ∑λ<sub>i</sub>ℓ<sub>i</sub></code>.</li>
+        <li><strong>Quyết định D10:</strong> Tuyến tính hóa e<sub>i</sub> = ℓ<sub>i</sub> − q trước khi gọi <code>AddAbsEquality</code> (phát hiện nhờ đối chứng PuLP 60/60!).</li>
+      </ul>
+      <div class="card ok" style="margin-top:12px;">
+        <strong>4 Phản ví dụ LP-Relaxation (YC 2.10):</strong><br>
+        • Min-max 2 người/1 ca: x = 0.5 (gap = 0.5).<br>
+        • 3 ca chồng giờ / 2 người: LP đôi một cho x = 0.5 dù ILP vô nghiệm (lát cắt clique giải quyết).<br>
+        • Lát dữ liệu thật: đỉnh tải LP = <strong>1.1667</strong> (20 biến lẻ) vs ILP = <strong>2.0000</strong>.
+      </div>
+    </div>
+    <div>
+      <h2>Benchmark: Thắng 7 · Hòa 1 · Thua 0</h2>
+      <table>
+        <thead><tr><th>Chỉ số</th><th class="num">CP-SAT</th><th class="num">Lịch gốc</th><th>Kết quả</th></tr></thead>
+        <tbody>
+          <tr><td>Tải lớn nhất</td><td class="num"><strong>2</strong></td><td class="num">3</td><td>Thắng</td></tr>
+          <tr><td>Khoảng tải</td><td class="num"><strong>1</strong></td><td class="num">2</td><td>Thắng</td></tr>
+          <tr><td>Lệch L1 quanh q=1</td><td class="num">3</td><td class="num">3</td><td>Hòa</td></tr>
+          <tr><td>Jain (↑)</td><td class="num"><strong>0.9074</strong></td><td class="num">0.8448</td><td>Thắng</td></tr>
+          <tr><td>Gini (↓)</td><td class="num"><strong>0.1190</strong></td><td class="num">0.1296</td><td>Thắng</td></tr>
+          <tr><td>Vi phạm S1 / S2</td><td class="num"><strong>0 / 0</strong></td><td class="num">3 / 1</td><td>Thắng</td></tr>
+          <tr><td>Tổng phạt Pha 2</td><td class="num"><strong>3.99</strong></td><td class="num">7.74</td><td><strong>−48.4%</strong></td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:11.5pt;color:#475569;margin-top:8px;">Trung vị runtime CP-SAT: <strong>0.074s</strong> · Đối chứng PuLP CBC: <strong>60/60 khớp 100%</strong>.</p>
+    </div>
+  </div>
+  <div class="ftr"><span>Chủ trì trình bày: Phú (Model/Bench) · Phúc (PuLP/Counterexample) · Long/Kiệt</span><span>4 / 12</span></div>
+</section>
+
+<!-- SLIDE 5 -->
+<section class="slide">
+  <div class="hdr">
+    <div><div class="tag">Module 3 · Automata (3.1–3.2)</div><h1>4 DFA Luật Thời gian, Hopcroft 155 Trạng thái &amp; Myhill–Nerode</h1></div>
+  </div>
+  <div class="body">
+    <div class="grid4" style="margin-bottom:16px;">
+      <div class="card"><div class="kpi-val">8,352</div><div class="kpi-lbl">Trạng thái tích lý thuyết (4×3×58×12)</div></div>
+      <div class="card"><div class="kpi-val">3,108</div><div class="kpi-lbl">Trạng thái đạt tới (704 chấp nhận)</div></div>
+      <div class="card ok"><div class="kpi-val">155</div><div class="kpi-lbl">Trạng thái tối thiểu Hopcroft (154 + 1 bẫy)</div></div>
+      <div class="card ok"><div class="kpi-val">11,935</div><div class="kpi-lbl">Cặp Myhill–Nerode phân biệt (|z|≤10, 0 sai)</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Luật</th><th>Quy tắc trên Σ = {M, A, N, -}</th><th class="num">Số trạng thái</th><th class="num">Vi phạm lịch thật</th><th>Nhân chứng không thừa</th></tr></thead>
+      <tbody>
+        <tr><td><strong>R1</strong></td><td>Không quá m = 2 ngày làm liên tiếp</td><td class="num">4</td><td class="num">28 / 73</td><td><code>MMM</code></td></tr>
+        <tr><td><strong>R2</strong></td><td>Làm ca Đêm N thì hôm sau phải nghỉ -</td><td class="num">3</td><td class="num">4 / 73</td><td><code>NM</code></td></tr>
+        <tr><td><strong>R3</strong></td><td>Tối đa k = 4 ca trong mọi cửa sổ 7 ngày (95.9% phủ)</td><td class="num">58</td><td class="num">3 / 73</td><td><code>MM-MM-M</code></td></tr>
+        <tr><td><strong>R4</strong></td><td>|#M − #A| ≤ c = 5 tại mọi tiền tố (97.3% phủ)</td><td class="num">12</td><td class="num">2 / 73</td><td><code>MM-MM--MM</code></td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12pt;color:#334155;margin-top:10px;">Kiểm chứng vét cạn khớp vị từ độc lập trên toàn bộ <strong>87.381 chuỗi</strong> độ dài ≤ 8 + 73 chuỗi thật; quy đổi ngày bằng <code>majority</code> giảm mất mát phiên xuống 22.89%.</p>
+  </div>
+  <div class="ftr"><span>CO2011-261-A01-2551905</span><span>5 / 12</span></div>
+</section>
+
+<!-- SLIDE 6 -->
+<section class="slide">
+  <div class="hdr">
+    <div><div class="tag">Module 3 · Automata (3.3–3.4)</div><h1>Nhúng <code>AddAutomaton</code> vào ILP &amp; Chứng minh Bổ đề Bơm</h1></div>
+  </div>
+  <div class="body grid2">
+    <div>
+      <h2>Tối ưu 73 giám thị × 27 ngày (472 ngày-công)</h2>
+      <table>
+        <thead><tr><th>Chỉ số</th><th class="num">Lịch thật</th><th class="num">ILP + DFA</th></tr></thead>
+        <tbody>
+          <tr><td>Thỏa cả 4 luật R1–R4</td><td class="num">42 / 73</td><td class="num"><strong>73 / 73 (0 lỗi)</strong></td></tr>
+          <tr><td>Tải lớn nhất t* (ngày)</td><td class="num">9</td><td class="num"><strong>7</strong></td></tr>
+          <tr><td>Khoảng tải (max − min)</td><td class="num">7 (2–9)</td><td class="num"><strong>1 (6–7)</strong></td></tr>
+          <tr><td>Độ lệch L1 quanh q = 6</td><td class="num">86</td><td class="num"><strong>34 (OPTIMAL)</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="card ok" style="margin-top:12px;">
+        <strong>Kỹ thuật D15 đóng gap tức thì:</strong><br>
+        ∑|ℓ<sub>i</sub> − 6| = 34 + 2∑max(0, 6 − ℓ<sub>i</sub>) → cận dưới 0 trùng nghiệm tối ưu!
+      </div>
+    </div>
+    <div>
+      <h2>Chứng minh L = {#M = #A} không chính quy</h2>
+      <ul>
+        <li><strong>Bước 1 (Giao):</strong> M*A* chính quy (DFA 3 trạng thái); L ∩ M*A* = {M<sup>n</sup>A<sup>n</sup>}.</li>
+        <li><strong>Bước 2 (Bổ đề bơm):</strong> Chọn w = M<sup>p</sup>A<sup>p</sup>. Với |xy| ≤ p, |y| ≥ 1 ⇒ y = M<sup>k</sup> (k ≥ 1). Bơm xy<sup>2</sup>z = M<sup>p+k</sup>A<sup>p</sup> ∉ {M<sup>n</sup>A<sup>n</sup>}.</li>
+        <li><strong>Bước 3 (Tính đóng):</strong> Ngôn ngữ chính quy đóng dưới phép giao ⇒ L không chính quy.</li>
+      </ul>
+      <div class="card" style="margin-top:10px;">
+        <strong>Thiết kế thực tế trên kỳ hữu hạn T = 27:</strong><br>
+        Luật cục bộ nhớ ít → <code>AddAutomaton</code>; luật đếm toàn cục (#M = #A) → 1 đẳng thức tuyến tính trong ILP.
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Kiểm chứng thực thi: <code>m3_automata/check_pumping.py</code> (6/6 ĐẠT)</span><span>6 / 12</span></div>
+</section>
+
+<!-- SLIDE 7 -->
+<section class="slide">
+  <div class="hdr">
+    <div><div class="tag">Module 4 · Dynamics (4.1–4.3)</div><h1>Hệ Động lực Mệt mỏi Vòng đóng M4-A &amp; Hội tụ 60 Kỳ</h1></div>
+  </div>
+  <div class="body grid2">
+    <div>
+      <h2>Phương trình sai phân &amp; Ổn định</h2>
+      <div class="card" style="margin-bottom:12px;">
+        <strong>F<sub>i,n+1</sub> = a·F<sub>i,n</sub> + b·ℓ̂<sub>i,n</sub> − r·ρ̂<sub>i,n</sub></strong><br>
+        a = 0.760528 · b = 0.339252 · r = 0.139692<br>
+        Điểm bất động: <strong>F* = 7/6 ≈ 1.166667</strong> · |f'(F*)| = a &lt; 1 (Co toàn cục)
+      </div>
+      <ul>
+        <li><strong>Bác bỏ tích lũy thô w<sub>n+1</sub> = w<sub>n</sub> + A<sub>n</sub>x<sub>n</sub>:</strong> J = I (trị riêng 1), phân kỳ tuyến tính.</li>
+        <li><strong>Ngưỡng kép phản hồi (0.71, 1.95):</strong> Xoay vòng 3 ca kép qua 18 người chu kỳ W = 6.</li>
+        <li><strong>Sau 60 kỳ:</strong> Spread tải <strong>60 → 0 ca</strong> (Jain = 1.0000), |F<sub>eff,60</sub> − F*| = <strong>3.30×10<sup>−7</sup></strong> &lt; 10<sup>−3</sup>.</li>
+      </ul>
+    </div>
+    <div class="img-wrap">
+      <img src="../m4_dynamics/out/fatigue_trajectories.png" alt="Fatigue trajectories">
+    </div>
+  </div>
+  <div class="ftr"><span>Cổng kiểm định: <code>tools/check_m4.py</code> — 27 ĐẠT · 0 CẢNH BÁO · 0 HỎNG</span><span>7 / 12</span></div>
+</section>
+
+<!-- SLIDE 8 -->
+<section class="slide">
+  <div class="hdr">
+    <div><div class="tag">Module 4 · Luận điểm Công bằng (Ablation)</div><h1>Cái gì làm tải đều nhau? Tách biệt 4 Luật Phản hồi</h1></div>
+  </div>
+  <div class="body grid2">
+    <div>
+      <table>
+        <thead><tr><th>Luật (60 kỳ)</th><th class="num">Trải tải</th><th class="num">Max k7–60</th><th class="num">Jain</th><th class="num">Biên độ F<sub>raw</sub></th></tr></thead>
+        <tbody>
+          <tr><td><code>OL</code> (vòng mở)</td><td class="num">60</td><td class="num">60</td><td class="num">0.9074</td><td class="num">0.000</td></tr>
+          <tr><td><code>W</code> (chỉ sổ tải)</td><td class="num">0</td><td class="num">1</td><td class="num">1.0000</td><td class="num">0.443</td></tr>
+          <tr><td><strong><code>F</code> (chỉ F<sub>raw</sub>)</strong></td><td class="num"><strong>2</strong></td><td class="num"><strong>2</strong></td><td class="num"><strong>0.99996</strong></td><td class="num">0.443</td></tr>
+          <tr><td><code>W+F</code> (hiện tại)</td><td class="num">0</td><td class="num">1</td><td class="num">1.0000</td><td class="num">0.443</td></tr>
+        </tbody>
+      </table>
+      <div class="card ok" style="margin-top:14px;">
+        <strong>Phát hiện cốt lõi (<code>fairness_ablation.py</code>):</strong><br>
+        • Luật chỉ dùng mệt mỏi thật <code>F</code> (không sổ tải) đã <strong>chặn bất công ≤ 2 ca</strong> suốt kỳ 7–60 (so với 60 ca ở vòng mở).<br>
+        • Mệt mỏi thật F<sub>raw</sub> về <strong>quỹ đạo tuần hoàn chu kỳ 6</strong> (biên độ 0.443), trung bình chu kỳ khớp F* tới <strong>4.3×10<sup>−8</sup></strong>.
+      </div>
+    </div>
+    <div class="img-wrap">
+      <img src="../m4_dynamics/out/fairness_convergence.png" alt="Fairness convergence">
+    </div>
+  </div>
+  <div class="ftr"><span>Tái tạo chính xác chuỗi tải của <code>rolling_horizon.json</code> = True</span><span>8 / 12</span></div>
+</section>
+
+<!-- SLIDE 9 -->
+<section class="slide">
+  <div class="hdr">
+    <div><div class="tag">Module 4 · Nhiễu loạn &amp; Độ nhạy (4.4)</div><h1>Cú sốc Nghỉ ốm, Độ nhạy γ &amp; Xích Markov 3 Trạng thái</h1></div>
+  </div>
+  <div class="body">
+    <div class="img-wrap" style="margin-bottom:12px;">
+      <img src="../m4_dynamics/out/perturbation_recovery.png" alt="Perturbation recovery" style="max-height:3.65in;">
+    </div>
+    <div class="grid3">
+      <div class="card ok"><strong>Tâm chấn (kỳ 19–20):</strong><br>Khóa CB003, CB005 (+0.85 xung) → <strong>5/5 ràng buộc cứng ĐẠT</strong>, vọt lố 0.5669.</div>
+      <div class="card"><strong>Hồi phục (tại a = 0.7605):</strong><br>Về ngưỡng 10<sup>−2</sup> sau <strong>τ<sub>rec</sub> = 20 kỳ</strong> (≤ cận 21), spread cuối về lại <strong>0 ca</strong>.</div>
+      <div class="card"><strong>Xích Markov (1.898 bước):</strong><br>Ergodic, π<sub>Rest</sub> = 0.7520, SLEM = 0.1607, τ<sub>mix</sub>(10<sup>−6</sup>) = <strong>8 bước</strong>.</div>
+    </div>
+  </div>
+  <div class="ftr"><span>CO2011-261-A01-2551905</span><span>9 / 12</span></div>
+</section>
+
+<!-- SLIDE 10 -->
+<section class="slide">
+  <div class="hdr">
+    <div><div class="tag">Module 4 · Rà soát Trung thực Khoa học</div><h1>Dữ liệu Nói Được Gì Về (a, b, r)? (<code>identify.py</code>)</h1></div>
+  </div>
+  <div class="body grid2">
+    <div class="img-wrap">
+      <img src="../m4_dynamics/out/identify_profile.png" alt="Identify profile">
+    </div>
+    <div>
+      <div class="card accent" style="margin-bottom:12px;">
+        <strong>Ranh giới Quy ước vs Dữ liệu:</strong><br>
+        • F* = l̄ là <strong>đẳng thức chuẩn hóa</strong> (lệch 4×10<sup>−15</sup> trên 8 cặp a, r).<br>
+        • Logit khử hiệu ứng ngày: có tín hiệu giãn ca (<strong>β = −0.398, p = 0.011</strong>).<br>
+        • Vùng 95% của a là <strong>[0; 0.25] ∪ {0.95}</strong> → a = 0.7605 là <strong>quy ước</strong> (Δℓ = −3.11).
+      </div>
+      <table>
+        <thead><tr><th class="num">a</th><th>5/5 cứng</th><th class="num">τ<sub>rec</sub> (10<sup>−2</sup>)</th><th class="num">Spread cuối</th></tr></thead>
+        <tbody>
+          <tr><td class="num">0.30</td><td>ĐẠT</td><td class="num">10 kỳ</td><td class="num">0</td></tr>
+          <tr><td class="num">0.50</td><td>ĐẠT</td><td class="num">12 kỳ</td><td class="num">0</td></tr>
+          <tr><td class="num"><strong>0.7605</strong></td><td><strong>ĐẠT</strong></td><td class="num"><strong>20 kỳ</strong></td><td class="num"><strong>0</strong></td></tr>
+          <tr><td class="num">0.90</td><td>ĐẠT</td><td class="num">&gt; 60 kỳ</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="ftr"><span>Đứng vững mọi a: 5/5 cứng &amp; spread = 0 · Phụ thuộc a: τ<sub>rec</sub></span><span>10 / 12</span></div>
+</section>
+
+<!-- SLIDE 11 -->
+<section class="slide">
+  <div class="hdr">
+    <div><div class="tag">Module 5 · Streamlit Web Application</div><h1>Ứng dụng Hỗ trợ Ra Quyết định Tích hợp M1–M4</h1></div>
+  </div>
+  <div class="body">
+    <div class="grid3" style="margin-bottom:18px;">
+      <div class="card">
+        <h2>Tab 1: Kế hoạch &amp; What-If</h2>
+        <ul>
+          <li>KPI M1 SAT/MUS + M2 CP-SAT vs Baseline.</li>
+          <li>Khóa giám thị nghỉ đột xuất / đổi <code>MaxLoad</code> giải lại tức thời.</li>
+          <li>Khóa 4 người → lập tức báo <strong>VÔ NGHIỆM</strong> (khớp N*=14).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Tab 2: Chuỗi ca &amp; Otomat</h2>
+        <ul>
+          <li>Nhập chuỗi w ∈ {M,A,N,-}* in vết trạng thái trên DFA 155 trạng thái.</li>
+          <li>Chỉ rõ luật vi phạm R1–R4 &amp; quét 73×27 ngày.</li>
+          <li>Đối sánh lịch thật vs ILP + <code>AddAutomaton</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Tab 3: Động lực &amp; Trung thực</h2>
+        <ul>
+          <li>5 phân mục: Quỹ đạo F*, Công bằng, Nhiễu loạn, Nhận dạng/Ablation, Xích Markov.</li>
+          <li>Kéo thanh trượt (γ, N) chạy Rolling-Horizon trực tiếp.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card ok">
+      <strong>Kiến trúc &amp; Kiểm định (<code>tools/check_m5.py</code>):</strong>
+      Có <code>app/__init__.py</code> (chạy sạch <code>streamlit run app/app.py</code>) · Sidebar chọn dataset hoặc <code>st.file_uploader</code> CSV in-memory · Thanh cờ 4 module suy từ file thật (không ghi cứng ĐẠT) · Đệm <code>@st.cache_data</code> (<strong>0 ghi đĩa, 0 ngoại lệ</strong> trên <code>Streamlit AppTest</code>).
+    </div>
+  </div>
+  <div class="ftr"><span>Khởi chạy demo trực tiếp: <code>streamlit run app/app.py</code></span><span>11 / 12</span></div>
+</section>
+
+<!-- SLIDE 12 -->
+<section class="slide dark">
+  <div class="hdr">
+    <span class="tag">Tổng kết &amp; Demo Trực tiếp</span>
+    <span style="color:#94a3b8;font-size:12pt;">CO2011-261-A01-2551905</span>
+  </div>
+  <div class="body">
+    <h1 style="font-size:30pt;margin-bottom:18px;">Tái lập 100% — Trung thực Khoa học — Sẵn sàng Demo</h1>
+    <div class="grid2">
+      <div style="background:#163356;padding:18px 22px;border-left:4px solid #22c55e;border-radius:4px;">
+        <div style="font-size:12pt;color:#86efac;font-weight:700;text-transform:uppercase;">Kiểm định toàn tuyến ĐẠT</div>
+        <ul style="font-size:13pt;color:#e2e8f0;margin-top:8px;">
+          <li><code>m1_logic/sat_check.py</code> &amp; <code>check_m1.py</code>: 18/18 ĐẠT</li>
+          <li><code>check_m2.py</code>: 24/24 kỹ thuật ĐẠT (7 thắng · 1 hòa · 0 thua)</li>
+          <li><code>check_m3.py</code>: 8/8 kỹ thuật ĐẠT (155 trạng thái, 11.935 cặp)</li>
+          <li><code>check_m4.py</code>: 27/27 ĐẠT (gồm 7 phép kiểm trung thực)</li>
+          <li><code>check_m5.py</code>: AppTest 0 lỗi, 0 ghi đĩa, Report khớp số liệu</li>
+        </ul>
+      </div>
+      <div style="background:#163356;padding:18px 22px;border-left:4px solid #38bdf8;border-radius:4px;">
+        <div style="font-size:12pt;color:#7dd3fc;font-weight:700;text-transform:uppercase;">Kịch bản Video 30 phút &amp; Live Change</div>
+        <ul style="font-size:13pt;color:#e2e8f0;margin-top:8px;">
+          <li>5 thành viên trình bày trực tiếp mô-đun phụ trách (~5–6 phút/người).</li>
+          <li>Mỗi thành viên thực hiện 1 thay đổi trực tiếp trên ứng dụng Streamlit theo đề bài công bố lúc quay.</li>
+          <li>Chi tiết kịch bản: <code>report/video_script.md</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Cảm ơn Thầy/Cô đã theo dõi · Q&amp;A</span><span>12 / 12</span></div>
+</section>
+
+</body>
+</html>
