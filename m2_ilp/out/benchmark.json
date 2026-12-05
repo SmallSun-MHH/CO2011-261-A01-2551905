@@ -1,0 +1,177 @@
+{
+  "baseline": {
+    "gini": 0.12963,
+    "jain": 0.844828,
+    "khoang_tai": 2,
+    "lech_L1_quanh_q": 3,
+    "nguoi_vuot_tai": [
+      "CB010"
+    ],
+    "phat_co_trong_so": 7.74,
+    "q_ideal": 1,
+    "rang_buoc_cung": {
+      "H1_khong_trung_ca": true,
+      "H2_lich_ban": true,
+      "H3_du_dieu_kien": true,
+      "H4_toan_ven_du_lieu": true,
+      "H5_dung_si_so": true,
+      "tat_ca_dat": true
+    },
+    "so_luot_gan": 21,
+    "tai": {
+      "CB003": 1,
+      "CB005": 1,
+      "CB007": 1,
+      "CB010": 3,
+      "CB012": 1,
+      "CB026": 1,
+      "CB029": 2,
+      "CB030": 1,
+      "CB031": 1,
+      "CB032": 1,
+      "CB033": 1,
+      "CB034": 1,
+      "CB035": 1,
+      "CB036": 1,
+      "CB037": 1,
+      "CB038": 1,
+      "CB039": 1,
+      "CB040": 1
+    },
+    "tai_lon_nhat": 3,
+    "tai_nho_nhat": 1,
+    "trong_so": {
+      "w_fair": 1.33,
+      "w_load": 1.62,
+      "w_loc": 0.71
+    },
+    "vi_pham_S1_loc": 3,
+    "vi_pham_S2_load": 1
+  },
+  "cpsat": {
+    "gini": 0.119048,
+    "jain": 0.907407,
+    "khoang_tai": 1,
+    "lech_L1_quanh_q": 3,
+    "nguoi_vuot_tai": [],
+    "phat_co_trong_so": 3.99,
+    "q_ideal": 1,
+    "rang_buoc_cung": {
+      "H1_khong_trung_ca": true,
+      "H2_lich_ban": true,
+      "H3_du_dieu_kien": true,
+      "H4_toan_ven_du_lieu": true,
+      "H5_dung_si_so": true,
+      "tat_ca_dat": true
+    },
+    "so_luot_gan": 21,
+    "tai": {
+      "CB003": 2,
+      "CB005": 2,
+      "CB007": 2,
+      "CB010": 1,
+      "CB012": 1,
+      "CB026": 1,
+      "CB029": 1,
+      "CB030": 1,
+      "CB031": 1,
+      "CB032": 1,
+      "CB033": 1,
+      "CB034": 1,
+      "CB035": 1,
+      "CB036": 1,
+      "CB037": 1,
+      "CB038": 1,
+      "CB039": 1,
+      "CB040": 1
+    },
+    "tai_lon_nhat": 2,
+    "tai_nho_nhat": 1,
+    "trong_so": {
+      "w_fair": 1.33,
+      "w_load": 1.62,
+      "w_loc": 0.71
+    },
+    "vi_pham_S1_loc": 0,
+    "vi_pham_S2_load": 0
+  },
+  "ngay": "2026-05-28 00:00:00",
+  "runtime_cpsat": {
+    "lon_nhat_s": 0.0582,
+    "nho_nhat_s": 0.0343,
+    "so_lan_lap": 5,
+    "trung_vi_s": 0.0489
+  },
+  "seed": 43003334,
+  "so_sanh": [
+    {
+      "baseline": 3,
+      "chi_so": "tải lớn nhất",
+      "cpsat": 2,
+      "huong_tot": "min",
+      "ket_qua": "thắng",
+      "khoa": "tai_lon_nhat"
+    },
+    {
+      "baseline": 2,
+      "chi_so": "khoảng tải",
+      "cpsat": 1,
+      "huong_tot": "min",
+      "ket_qua": "thắng",
+      "khoa": "khoang_tai"
+    },
+    {
+      "baseline": 3,
+      "chi_so": "lệch L1 quanh q",
+      "cpsat": 3,
+      "huong_tot": "min",
+      "ket_qua": "hoà",
+      "khoa": "lech_L1_quanh_q"
+    },
+    {
+      "baseline": 0.844828,
+      "chi_so": "Jain (càng cao càng đều)",
+      "cpsat": 0.907407,
+      "huong_tot": "max",
+      "ket_qua": "thắng",
+      "khoa": "jain"
+    },
+    {
+      "baseline": 0.12963,
+      "chi_so": "Gini (càng thấp càng đều)",
+      "cpsat": 0.119048,
+      "huong_tot": "min",
+      "ket_qua": "thắng",
+      "khoa": "gini"
+    },
+    {
+      "baseline": 3,
+      "chi_so": "vi phạm S1 (cơ sở)",
+      "cpsat": 0,
+      "huong_tot": "min",
+      "ket_qua": "thắng",
+      "khoa": "vi_pham_S1_loc"
+    },
+    {
+      "baseline": 1,
+      "chi_so": "vi phạm S2 (vượt tải)",
+      "cpsat": 0,
+      "huong_tot": "min",
+      "ket_qua": "thắng",
+      "khoa": "vi_pham_S2_load"
+    },
+    {
+      "baseline": 7.74,
+      "chi_so": "tổng phạt có trọng số",
+      "cpsat": 3.99,
+      "huong_tot": "min",
+      "ket_qua": "thắng",
+      "khoa": "phat_co_trong_so"
+    }
+  ],
+  "tong_ket": {
+    "hoa": 1,
+    "thang": 7,
+    "thua": 0
+  }
+}
