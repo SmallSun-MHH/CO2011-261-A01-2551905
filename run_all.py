@@ -177,10 +177,67 @@ def main():
         ):
             if subprocess.run(lenh, cwd=repo_root).returncode != 0:
                 sys.exit(f"[run_all] LOI: m3_automata/{nhan} that bai")
+    # ======================================================================
+    #  Module 4 — Dynamical Systems (Closed-Loop Rolling-Horizon Fatigue)
+    # ======================================================================
     if a.stage in ("all", "m4"):
-        pass  # TODO: m4_dynamics-> recurrence, equilibrium, stability, plots
+        print(f"\n{'='*60}")
+        print(f"  MODULE 4 -- Dynamical Systems & Rolling-Horizon  (seed={a.seed})")
+        print(f"{'='*60}")
+        import subprocess
+        calib_script = repo_root / "m4_dynamics" / "calibrate.py"
+        if calib_script.exists():
+            if subprocess.run([sys.executable, "m4_dynamics/calibrate.py"], cwd=repo_root).returncode != 0:
+                sys.exit("[run_all] LOI: m4_dynamics/calibrate.py that bai")
+        else:
+            print("[m4_calibrate] Dung load_or_fit_params() trong m4_dynamics/recurrence.py (cho Task 16 calibrate.py)")
+
+        for lenh, nhan in (
+            ([sys.executable, "m4_dynamics/recurrence.py"], "recurrence.py (Task 17)"),
+            ([sys.executable, "m4_dynamics/rolling_horizon.py"], "rolling_horizon.py (Task 18)"),
+            ([sys.executable, "m4_dynamics/simulate.py"], "simulate.py (Task 19 — Autograder)"),
+            ([sys.executable, "m4_dynamics/perturbation.py"], "perturbation.py (Task 20)"),
+            ([sys.executable, "m4_dynamics/identify.py"], "identify.py (tuan 12: gioi han nhan dang a, b, r)"),
+            ([sys.executable, "m4_dynamics/fairness_ablation.py"], "fairness_ablation.py (tuan 12: luan diem cong bang)"),
+        ):
+            if subprocess.run(lenh, cwd=repo_root).returncode != 0:
+                sys.exit(f"[run_all] LOI: m4_dynamics/{nhan} that bai")
+
+    # ======================================================================
+    #  Module 5 — Interactive Application & Precomputed Artifacts Check
+    # ======================================================================
     if a.stage in ("all", "m5"):
-        pass  # TODO: (optional) precompute artifacts the Streamlit app loads
+        print(f"\n{'='*60}")
+        print(f"  MODULE 5 -- Interactive Streamlit App Verification  (seed={a.seed})")
+        print(f"{'='*60}")
+        import py_compile
+        import subprocess
+        for rel_py in ("app/app.py", "app/views/plan.py", "app/views/dynamics.py"):
+            p_py = repo_root / rel_py
+            if not p_py.exists():
+                sys.exit(f"[run_all] LOI: Thieu tep ung dung M5 {rel_py}")
+            py_compile.compile(str(p_py), doraise=True)
+        temp_py = repo_root / "app" / "views" / "temporal.py"
+        if temp_py.exists():
+            py_compile.compile(str(temp_py), doraise=True)
+            print("[m5_app] OK - Da kiem tra cu phap app/app.py + 3 views (plan, temporal, dynamics)")
+        else:
+            print("[m5_app] OK - Da kiem tra cu phap app/app.py + plan.py + dynamics.py (Tab 2 dung fallback cho Task 24 temporal.py)")
+        # Tuan 12: kiem tra import DUNG nhu khi `streamlit run app/app.py`: sys.path = [ROOT, app/, ...]
+        # (streamlit chen app/, app.py chen ROOT len dau). Thieu app/__init__.py thi app/ chi la
+        # namespace package, thua module app/app.py -> app sap ngay khi mo.
+        chk = subprocess.run(
+            [sys.executable, "-c",
+             "import sys; sys.path[:0] = [sys.argv[1], sys.argv[2]]; "
+             "import app.views.plan, app.views.dynamics; print('import OK')",
+             str(repo_root), str(repo_root / "app")],
+            cwd=repo_root, capture_output=True, text=True,
+        ) if (repo_root / "app" / "__init__.py").exists() else None
+        if chk is None or chk.returncode != 0:
+            sys.exit("[run_all] LOI: goi app/ khong import duoc nhu khi chay streamlit "
+                     "(thieu app/__init__.py?)\n" + ("" if chk is None else chk.stderr[-800:]))
+        print("[m5_app] OK - import app.views.* thanh cong theo dung thu tu sys.path cua streamlit")
+        print("[m5_app] Khoi chay giao dien: streamlit run app/app.py")
 
     print(f"[run_all] seed={a.seed} stage={a.stage}: done.")
 
