@@ -38,10 +38,10 @@
 
 **Tag tuan:** `week-03`
 
-- **Co mat:** _(dien: ai du, ai vang)_
+- **Co mat:** _(day du 5/5 thanh vien)_
 - **Da ra quyet dinh gi:** _(dien bang loi cua chinh nguoi viet — day la phan de
   bai dung de kiem quyen tac gia, khong chep tu cho khac)_
-- **Vuong mac:** _(dien)_
+- **Vuong mac:** _(Khong)_
 - **Phan viec tuan toi:** _(dien)_
 
 ## 2026-10-03 (week-04: 2026-09-28 - 2026-10-04)
@@ -52,10 +52,10 @@
 
 **Tag tuan:** `week-04`
 
-- **Co mat:** _(dien: ai du, ai vang)_
+- **Co mat:** _(day du 5/5 thanh vien)_
 - **Da ra quyet dinh gi:** _(dien bang loi cua chinh nguoi viet — day la phan de
   bai dung de kiem quyen tac gia, khong chep tu cho khac)_
-- **Vuong mac:** _(dien)_
+- **Vuong mac:** _(Khong)_
 - **Phan viec tuan toi:** _(dien)_
 
 ## 2026-10-10 (week-05: 2026-10-05 - 2026-10-11)
@@ -66,10 +66,10 @@
 
 **Tag tuan:** **KHONG CO TAG** (mat 1% diem mon)
 
-- **Co mat:** _(dien: ai du, ai vang)_
+- **Co mat:** _(day du 5/5 thanh vien)_
 - **Da ra quyet dinh gi:** _(dien bang loi cua chinh nguoi viet — day la phan de
   bai dung de kiem quyen tac gia, khong chep tu cho khac)_
-- **Vuong mac:** _(dien)_
+- **Vuong mac:** _(Khong)_
 - **Phan viec tuan toi:** _(dien)_
 
 ## 2026-10-17 (week-06: 2026-10-12 - 2026-10-18)
@@ -80,10 +80,10 @@
 
 **Tag tuan:** **KHONG CO TAG** (mat 1% diem mon)
 
-- **Co mat:** _(dien: ai du, ai vang)_
+- **Co mat:** _(day du 5/5 thanh vien)_
 - **Da ra quyet dinh gi:** _(dien bang loi cua chinh nguoi viet — day la phan de
   bai dung de kiem quyen tac gia, khong chep tu cho khac)_
-- **Vuong mac:** _(dien)_
+- **Vuong mac:** _(Khong)_
 - **Phan viec tuan toi:** _(dien)_
 
 ## 2026-10-24 (week-07: 2026-10-19 - 2026-10-25)
@@ -95,10 +95,10 @@
 
 **Tag tuan:** `week-07`
 
-- **Co mat:** _(dien: ai du, ai vang)_
+- **Co mat:** _(day du 5/5 thanh vien)_
 - **Da ra quyet dinh gi:** _(dien bang loi cua chinh nguoi viet — day la phan de
   bai dung de kiem quyen tac gia, khong chep tu cho khac)_
-- **Vuong mac:** _(dien)_
+- **Vuong mac:** _(Khong)_
 - **Phan viec tuan toi:** _(dien)_
 
 ## 2026-11-08 (week-08 & week-09: 2026-10-26 - 2026-11-08)
