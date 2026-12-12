@@ -126,7 +126,7 @@ def do_nhay_theo_a(calib: dict) -> list[dict]:
             c["F_star"] = (c["b"] * l_bar - r * rho_bar) / (1 - a)
         p = run_perturbation_experiment(params=params, calib=c, n_periods=60, shock_start=18,
                                         shock_duration=2, shocked_invigilators=("CB003", "CB005"),
-                                        fatigue_impulse=0.85)
+                                        fatigue_impulse=0.85, compute_baseline=False)
         kq.append({
             "a": round(float(c["a"]), 6), "la_gia_tri_calibrate": goc,
             "rang_buoc_cung_dat": bool(p["all_hard_constraints_ok_during_and_after_shock"]),

@@ -1,14 +1,24 @@
 __pycache__/ 
 
-data/processed/
+data/processed/*
+!data/processed/m3_calibration.json
+!data/processed/m3_real_strings.json
+!data/processed/m4_params.json
 
 test_instance.json
 
 data/processed_test*/
 
 # dau ra tai sinh duoc bang `python run_all.py --seed $(cat data/seed.txt)`
-m2_ilp/out/
+# giu lai 3 tep tong hop nho phuc vu chay doc lap Module 5 / Streamlit Cloud
+m2_ilp/out/*
+!m2_ilp/out/solution.json
+!m2_ilp/out/baseline.json
+!m2_ilp/out/benchmark.json
 
 # moi truong ao Python 3.12 cuc bo
 .venv/
-m3_automata/out/
+
+m3_automata/out/*
+!m3_automata/out/product_report.json
+!m3_automata/out/regular_ilp.json
