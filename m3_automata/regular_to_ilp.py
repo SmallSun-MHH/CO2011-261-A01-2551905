@@ -33,12 +33,12 @@ Kiểm chứng KHÔNG tin solver:
   · đem so với lịch thật: bao nhiêu giám thị thật vi phạm từng luật.
 
 Cách dùng:
-    python m3_automata/regular_to_ilp.py
-    python m3_automata/regular_to_ilp.py --time-limit 120 --workers 8
+    python m3_automata/regular_to_ilp.py              # mặc định: 240s, số worker = số nhân (≤ 8)
 """
 from __future__ import annotations
 
 import argparse
+import os
 import collections
 import json
 import sys
@@ -124,8 +124,10 @@ def vi_pham_tung_luat(lich: dict, dfas: dict) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Ràng buộc chính quy vào ILP bằng AddAutomaton (req 3.3)")
-    ap.add_argument("--time-limit", type=float, default=60.0, help="giây cho MỖI pha")
-    ap.add_argument("--workers", type=int, default=8)
+    # Tuần 13: đo trên máy 2 nhân, OR-Tools 9.10 (bản ghim): 8 worker chen 2 nhân mất 108s,
+    # 2 worker 57s, 1 worker 98s. Mặc định = số nhân thật (tối đa 8), thời gian 240s/lần giải.
+    ap.add_argument("--time-limit", type=float, default=240.0, help="giây cho MỖI lần giải")
+    ap.add_argument("--workers", type=int, default=max(1, min(8, os.cpu_count() or 1)))
     ap.add_argument("--seed-file", default="data/seed.txt")
     a = ap.parse_args(argv)
 
@@ -145,62 +147,90 @@ def main(argv=None) -> int:
           f"{tong} ngày-công cần phủ (giống hệt lịch thật)")
     t0 = time.perf_counter()
 
-    # ---- pha 1 ----
+    r = tong - len(nguoi) * q
+    can_duoi_t = -(-tong // len(nguoi))      # ⌈tổng/n⌉: max tải không thể nhỏ hơn
+    ok_ = (cp_model.OPTIMAL, cp_model.FEASIBLE)
+
+    # ---- thử trước: một bài toán KHẢ THI chạm cả hai cận dưới đếm ----
+    # Tuần 13: bản hai pha cũ (min-max rồi L1) trên máy 2 nhân chỉ ra t* = 8 FEASIBLE sau 60s,
+    # có lần pha 1 UNKNOWN làm run_all dừng; máy 8 nhân thì ra 7 OPTIMAL — số trong báo cáo không
+    # tái tạo ổn định. Hai cận dưới chỉ cần ĐẾM, không cần solver chứng minh:
+    #   max tải ≥ ⌈tổng/n⌉,   Σ|tải − q| ≥ r = tổng − n·q.
+    # Nên nếu tìm được MỘT lịch có mọi tải trong [q, ⌈tổng/n⌉] thì nó đạt cả hai cận dưới
+    # cùng lúc ⇒ tối ưu từ điển cho cả hai pha, đã chứng minh, chỉ với một lần giải khả thi.
     m, x, tai, t, n_q, n_tr = dung_mo_hinh(nguoi, D, can, dfa)
     print(f"  automaton: {n_q} trạng thái sống, {n_tr} chuyển (đã bỏ bẫy) · "
           f"{len(x):,} biến nhị phân")
-    m.Minimize(t)
-    s1, st1 = giai(m, a.workers, a.time_limit, seed)
-    if st1 not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        if st1 == cp_model.INFEASIBLE:
-            ly_do = ("CHỨNG MINH được không có lịch nào vừa phủ đúng nhu cầu thật vừa thỏa "
-                     "cả 4 luật")
-        else:
-            ly_do = (f"hết {a.time_limit:.0f}s mà chưa tìm được nghiệm — CHƯA kết luận được gì "
-                     f"về tính khả thi; tăng --time-limit hoặc --workers")
-        print(f"  Pha 1: {s1.StatusName(st1)} — {ly_do}.", file=sys.stderr)
-        return 1
-    t_sao = int(s1.Value(t))
-    print(f"  Pha 1 (min-max) : t* = {t_sao} ngày làm/người  ({s1.StatusName(st1)}, "
-          f"{s1.WallTime():.1f}s)")
-
-    # ---- pha 2 ----
-    goi_y = {k: s1.Value(v) for k, v in x.items()}
-    m, x, tai, t, _, _ = dung_mo_hinh(nguoi, D, can, dfa)
-    m.Add(t <= t_sao)
-    # Mồi bằng nghiệm pha 1: nó hợp lệ cho pha 2 (cùng ràng buộc, t ≤ t*), nên
-    # solver có ngay một nghiệm khả thi thay vì phải tự mò lại từ đầu.
-    for k, v in goi_y.items():
-        m.AddHint(x[k], v)
-    # Pha 2 không tối thiểu Σ|tải − q| trực tiếp (chạy thử: 90s vẫn chỉ FEASIBLE,
-    # 36 so với cận 34). Thay vào đó dùng một đồng nhất thức. Với tổng ngày-công T
-    # cố định, n người, q = ⌊T/n⌋, r = T − n·q:
-    #
-    #     Σᵢ |tảiᵢ − q|  =  r  +  2 · Σᵢ max(0, q − tảiᵢ)
-    #
-    # (Σ(tảiᵢ − q) = r, nên phần trên q đóng góp r cộng đúng phần dưới q; phần dưới
-    # q bị đếm hai lần.) Vậy tối thiểu L1 ⇔ tối thiểu TỔNG THIẾU HỤT dưới q — một
-    # mục tiêu tuyến tính có cận dưới 0 hiển nhiên. Chạm 0 là solver chứng minh
-    # tối ưu ngay, không phải đóng khoảng cách cận nào.
-    r = tong - len(nguoi) * q
-    thieu = []
+    m.Add(t <= can_duoi_t)
     for i in nguoi:
-        h = m.NewIntVar(0, q, f"thieu[{i}]")
-        m.Add(h >= q - tai[i])            # h ≥ 0 sẵn từ miền; tối thiểu hóa đẩy h = max(0, q − tải)
-        thieu.append(h)
-    m.Minimize(sum(thieu))
-    s2, st2 = giai(m, a.workers, a.time_limit, seed)
-    if st2 not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        print(f"  Pha 2: {s2.StatusName(st2)} — lạ, vì nghiệm pha 1 đã được mồi vào và hợp lệ "
-              f"cho pha 2", file=sys.stderr)
-        return 1
-    thieu_sao = round(s2.ObjectiveValue())
-    l1_sao = r + 2 * thieu_sao
-    print(f"  Pha 2 (lệch L1) : tổng thiếu hụt dưới q={q} = {thieu_sao} "
-          f"⇒ Σ|tải − {q}| = {r} + 2·{thieu_sao} = {l1_sao}  "
-          f"({s2.StatusName(st2)}, {s2.WallTime():.1f}s)")
-    if st2 == cp_model.OPTIMAL and thieu_sao == 0:
-        print(f"                    chạm cận dưới r = {r}: TỐI ƯU, đã chứng minh")
+        m.Add(tai[i] >= q)
+    s0, st0 = giai(m, a.workers, a.time_limit, seed)
+    gop = st0 in ok_
+    if gop:
+        print(f"  Gộp 2 pha       : tìm được lịch có mọi tải trong [{q}, {can_duoi_t}] "
+              f"({s0.StatusName(st0)}, {s0.WallTime():.1f}s) ⇒ chạm cả hai cận dưới đếm")
+        s1, st1, s2, st2 = s0, st0, s0, st0
+        t_sao, thieu_sao, l1_sao = can_duoi_t, 0, r
+        print(f"  Pha 1 (min-max) : t* = {t_sao} ngày làm/người = cận dưới ⌈{tong}/{len(nguoi)}⌉: TỐI ƯU, đã chứng minh")
+        print(f"  Pha 2 (lệch L1) : tổng thiếu hụt dưới q={q} = 0 ⇒ Σ|tải − {q}| = {r} = cận dưới r: "
+              f"TỐI ƯU, đã chứng minh")
+    else:
+        print(f"  Gộp 2 pha       : {s0.StatusName(st0)} sau {s0.WallTime():.1f}s — quay về giải hai pha")
+
+    # ---- pha 1 (chỉ khi không gộp được) ----
+    if not gop:
+        m, x, tai, t, n_q, n_tr = dung_mo_hinh(nguoi, D, can, dfa)
+        m.Minimize(t)
+        s1, st1 = giai(m, a.workers, a.time_limit, seed)
+        if st1 not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            if st1 == cp_model.INFEASIBLE:
+                ly_do = ("CHỨNG MINH được không có lịch nào vừa phủ đúng nhu cầu thật vừa thỏa "
+                         "cả 4 luật")
+            else:
+                ly_do = (f"hết {a.time_limit:.0f}s mà chưa tìm được nghiệm — CHƯA kết luận được gì "
+                         f"về tính khả thi; tăng --time-limit hoặc --workers")
+            print(f"  Pha 1: {s1.StatusName(st1)} — {ly_do}.", file=sys.stderr)
+            return 1
+        t_sao = int(s1.Value(t))
+        print(f"  Pha 1 (min-max) : t* = {t_sao} ngày làm/người  ({s1.StatusName(st1)}, "
+              f"{s1.WallTime():.1f}s)")
+
+        # ---- pha 2 ----
+        goi_y = {k: s1.Value(v) for k, v in x.items()}
+        m, x, tai, t, _, _ = dung_mo_hinh(nguoi, D, can, dfa)
+        m.Add(t <= t_sao)
+        # Mồi bằng nghiệm pha 1: nó hợp lệ cho pha 2 (cùng ràng buộc, t ≤ t*), nên
+        # solver có ngay một nghiệm khả thi thay vì phải tự mò lại từ đầu.
+        for k, v in goi_y.items():
+            m.AddHint(x[k], v)
+        # Pha 2 không tối thiểu Σ|tải − q| trực tiếp (chạy thử: 90s vẫn chỉ FEASIBLE,
+        # 36 so với cận 34). Thay vào đó dùng một đồng nhất thức. Với tổng ngày-công T
+        # cố định, n người, q = ⌊T/n⌋, r = T − n·q:
+        #
+        #     Σᵢ |tảiᵢ − q|  =  r  +  2 · Σᵢ max(0, q − tảiᵢ)
+        #
+        # (Σ(tảiᵢ − q) = r, nên phần trên q đóng góp r cộng đúng phần dưới q; phần dưới
+        # q bị đếm hai lần.) Vậy tối thiểu L1 ⇔ tối thiểu TỔNG THIẾU HỤT dưới q — một
+        # mục tiêu tuyến tính có cận dưới 0 hiển nhiên. Chạm 0 là solver chứng minh
+        # tối ưu ngay, không phải đóng khoảng cách cận nào.
+        thieu = []
+        for i in nguoi:
+            h = m.NewIntVar(0, q, f"thieu[{i}]")
+            m.Add(h >= q - tai[i])            # h ≥ 0 sẵn từ miền; tối thiểu hóa đẩy h = max(0, q − tải)
+            thieu.append(h)
+        m.Minimize(sum(thieu))
+        s2, st2 = giai(m, a.workers, a.time_limit, seed)
+        if st2 not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            print(f"  Pha 2: {s2.StatusName(st2)} — lạ, vì nghiệm pha 1 đã được mồi vào và hợp lệ "
+                  f"cho pha 2", file=sys.stderr)
+            return 1
+        thieu_sao = round(s2.ObjectiveValue())
+        l1_sao = r + 2 * thieu_sao
+        print(f"  Pha 2 (lệch L1) : tổng thiếu hụt dưới q={q} = {thieu_sao} "
+              f"⇒ Σ|tải − {q}| = {r} + 2·{thieu_sao} = {l1_sao}  "
+              f"({s2.StatusName(st2)}, {s2.WallTime():.1f}s)")
+        if st2 == cp_model.OPTIMAL and thieu_sao == 0:
+            print(f"                    chạm cận dưới r = {r}: TỐI ƯU, đã chứng minh")
 
     lich_moi = {i: "".join(next(s for s in SIGMA if s2.Value(x[i, d, s])) for d in range(D))
                 for i in nguoi}
@@ -242,10 +272,12 @@ def main(argv=None) -> int:
         "chan_troi": {"ngay_bat_dau": rs["meta"]["start"], "so_ngay": D, "so_giam_thi": len(nguoi),
                       "tong_ngay_cong": tong},
         "automaton": {"trang_thai_song": n_q, "so_chuyen": n_tr},
-        "pha1": {"status": s1.StatusName(st1), "t_sao": t_sao},
+        "pha1": {"status": s1.StatusName(st1), "t_sao": t_sao, "can_duoi_dem": can_duoi_t,
+                 "gop_hai_pha": gop,
+                 "toi_uu_da_chung_minh": bool(gop or st1 == cp_model.OPTIMAL)},
         "pha2": {"status": s2.StatusName(st2), "tong_thieu_hut": thieu_sao, "lech_L1": l1_sao,
                  "can_duoi_L1": r + 2 * int(s2.BestObjectiveBound()), "du_r": r,
-                 "toi_uu_da_chung_minh": st2 == cp_model.OPTIMAL},
+                 "toi_uu_da_chung_minh": bool(gop or st2 == cp_model.OPTIMAL)},
         "lich_that": {"chi_so": cs_that, "vi_pham": {k: len(v) for k, v in vp_that.items()},
                       "thoa_ca_4": thoa_ca4_that},
         "lich_ilp": {"chi_so": cs_moi, "vi_pham": {k: len(v) for k, v in vp_moi.items()}},

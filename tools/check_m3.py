@@ -134,7 +134,7 @@ def kiem_ilp(repo):
         bao(HONG, "AddAutomaton vào ILP (3.3)", f"lịch ILP còn vi phạm: {vp}")
         return
     p1, p2 = d["pha1"], d["pha2"]
-    toi_uu = p1["status"] == "OPTIMAL" and p2.get("toi_uu_da_chung_minh")
+    toi_uu = p1.get("toi_uu_da_chung_minh", p1["status"] == "OPTIMAL") and p2.get("toi_uu_da_chung_minh")
     bao(DAT if toi_uu else CANH, "AddAutomaton vào ILP (3.3)",
         f"{d['chan_troi']['so_giam_thi']} giám thị × {d['chan_troi']['so_ngay']} ngày, "
         f"0 vi phạm cả 4 luật (lịch thật: {d['lich_that']['thoa_ca_4']}/"

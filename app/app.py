@@ -20,8 +20,12 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+# ROOT phải đứng TRƯỚC thư mục app/ trong sys.path. Nếu ROOT đã có sẵn nhưng nằm SAU app/
+# (gặp khi chạy qua streamlit AppTest trong tools/check_m5.py), `import app` sẽ trỏ vào chính
+# app/app.py thay vì gói app/ -> "'app' is not a package". Vì vậy luôn đưa ROOT lên đầu.
+if str(ROOT) in sys.path:
+    sys.path.remove(str(ROOT))
+sys.path.insert(0, str(ROOT))
 
 from app.views.dynamics import render_dynamics_tab
 from app.views.plan import render_plan_tab
