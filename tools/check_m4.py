@@ -78,14 +78,16 @@ def main() -> int:
     if not args.khong_chay:
         try:
             from m4_dynamics.recurrence import analyze_recurrence_and_stability, load_or_fit_params
+            from m4_dynamics.rolling_horizon import run_comparison
             from m4_dynamics.simulate import run_simulation
             from m4_dynamics.perturbation import run_all_perturbation_analyses
 
-            calib = load_or_fit_params()
+            calib = load_or_fit_params(force_recalibrate=True)
             analyze_recurrence_and_stability(calib)
-            run_simulation(n_periods=60)
+            run_comparison(n_periods=60)
+            run_simulation(n_periods=60, reuse_rolling_horizon=True)
             run_all_perturbation_analyses(n_periods=60)
-            ok("Thực thi thành công pipeline recurrence -> rolling_horizon -> simulate -> perturbation")
+            ok("Thực thi thành công pipeline calibrate -> recurrence -> rolling_horizon -> simulate -> perturbation")
         except Exception as exc:
             err(f"Lỗi khi thực thi pipeline M4: {exc}")
 
@@ -110,6 +112,17 @@ def main() -> int:
             ok(f"Điểm bất động giải tích F* = {eq.get('F_star_analytical'):.6f} thỏa f(F*) = F* (sai số < 1e-10)")
         else:
             err("Điểm bất động F* không thỏa phương trình cân bằng")
+
+        if eq.get("matches_observed_load") is True:
+            ok(
+                f"Chuẩn hoá F* = l_bar giữ chính xác sau làm tròn JSON: "
+                f"F* = {eq.get('F_star_analytical'):.8f} == l_bar = {eq.get('observed_mean_load'):.8f} (lệch < 1e-6)"
+            )
+        else:
+            err(
+                f"Ràng buộc chuẩn hoá F* ({eq.get('F_star_analytical')}) bị trôi so với "
+                f"l_bar ({eq.get('observed_mean_load')}) — kiểm tra thứ tự làm tròn trong calibrate.py"
+            )
 
         if stab.get("inside_unit_circle") and stab.get("lyapunov_monotone_decreasing"):
             ok(

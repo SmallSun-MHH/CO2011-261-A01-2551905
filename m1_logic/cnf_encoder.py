@@ -99,11 +99,15 @@ def build_cnf(data: dict, *, use_selectors: bool = False):
                 _add_clause([-x(i_id, j_id)], "H2_busy")
 
     # ── H3: Eligibility ─────────────────────────────────────────────────
-    eligible_set = {tuple(e) for e in data.get("eligible", []) if isinstance(e, list)}
-    for i in I:
-        for j in J:
-            if (i, j) not in eligible_set:
-                _add_clause([-x(i, j)], "H3_eligible")
+    # Nếu field `eligible` vắng mặt hoặc rỗng thì coi mọi cặp đều hợp lệ
+    # (đồng bộ với unsat_core.py và m2_ilp/model.py).
+    raw_eligible = data.get("eligible")
+    if raw_eligible:
+        eligible_set = {tuple(e) for e in raw_eligible if isinstance(e, (list, tuple)) and len(e) == 2}
+        for i in I:
+            for j in J:
+                if (i, j) not in eligible_set:
+                    _add_clause([-x(i, j)], "H3_eligible")
 
     # ── H4: Well-formedness (campus exists) ──────────────────────────────
     campus_of = data.get("campus_of", {})

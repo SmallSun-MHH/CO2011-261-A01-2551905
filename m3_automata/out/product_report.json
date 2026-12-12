@@ -1,0 +1,87 @@
+{
+  "so_trang_thai": {
+    "tung_dfa": {
+      "r1": 4,
+      "r2": 3,
+      "r3": 58,
+      "r4": 12
+    },
+    "tich_ly_thuyet": 8352,
+    "tich_dat_toi": 3108,
+    "tich_chap_nhan": 704,
+    "toi_thieu": 155,
+    "toi_thieu_chap_nhan": 154
+  },
+  "kiem_chung": {
+    "tuong_duong_chinh_xac": true,
+    "toi_thieu": true,
+    "so_chuoi_vet_can": 87381,
+    "so_chuoi_that": 73,
+    "giam_thi_that_thoa_ca_4": 42,
+    "myhill_nerode": {
+      "tong_cap_trang_thai": 11935,
+      "so_cap_phan_biet_duoc": 11935,
+      "tat_ca_phan_biet_duoc": true,
+      "so_nhan_chung_sai": 0,
+      "do_dai_hau_to_max": 10,
+      "phan_bo_do_dai_hau_to": {
+        "0": 154,
+        "1": 7024,
+        "2": 2460,
+        "3": 1224,
+        "4": 496,
+        "5": 318,
+        "6": 161,
+        "7": 56,
+        "8": 24,
+        "9": 15,
+        "10": 3
+      },
+      "mau_cap_hau_to_dai_nhat": [
+        {
+          "cap": [
+            "s56",
+            "s57"
+          ],
+          "hau_to": "--MM-MM--M",
+          "do_dai": 10
+        },
+        {
+          "cap": [
+            "s56",
+            "s63"
+          ],
+          "hau_to": "--AA-AA--A",
+          "do_dai": 10
+        },
+        {
+          "cap": [
+            "s57",
+            "s63"
+          ],
+          "hau_to": "--M--MM-MM",
+          "do_dai": 10
+        }
+      ]
+    }
+  },
+  "luat_thua": {
+    "r1": {
+      "thua": false,
+      "chuoi_chi_luat_nay_cam": "MMM"
+    },
+    "r2": {
+      "thua": false,
+      "chuoi_chi_luat_nay_cam": "NM"
+    },
+    "r3": {
+      "thua": false,
+      "chuoi_chi_luat_nay_cam": "MM-MM-M"
+    },
+    "r4": {
+      "thua": false,
+      "chuoi_chi_luat_nay_cam": "MM-MM--MM"
+    }
+  },
+  "loi": []
+}

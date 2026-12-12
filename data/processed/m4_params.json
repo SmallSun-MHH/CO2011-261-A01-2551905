@@ -1,0 +1,24 @@
+{
+  "source": "empirical_fit_from_real_data",
+  "calibrated_by": "m4_dynamics/calibrate.py",
+  "a": 0.760528,
+  "b": 0.339252,
+  "r": 0.139692,
+  "l_bar": 1.16666667,
+  "rho_bar": 0.83333333,
+  "max_load_ref": 2,
+  "F_star": 1.16666667,
+  "observed_mean_load": 1.16666667,
+  "calibration_error": 0.0,
+  "calibration_note": "F* = l_bar là ràng buộc chuẩn hoá dùng để giải b (đúng với mọi a, r), không phải bằng chứng khớp dữ liệu. a là quy ước (tỷ lệ ngày nghỉ); b, r không được ước lượng từ dữ liệu. Xem m4_dynamics/identify.py.",
+  "a_is_convention": true,
+  "n_invigilators_slice": 18,
+  "total_capacity_slice": 21,
+  "rotation_cycle_periods": 6,
+  "full_dataset_stats": {
+    "total_person_days": 1971,
+    "work_person_days": 472,
+    "rest_person_days": 1499,
+    "empirical_rest_ratio_a": 0.760528
+  }
+}

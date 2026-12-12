@@ -194,7 +194,7 @@ def main(argv=None) -> int:
         print(f"  Pha 2: {s2.StatusName(st2)} — lạ, vì nghiệm pha 1 đã được mồi vào và hợp lệ "
               f"cho pha 2", file=sys.stderr)
         return 1
-    thieu_sao = int(s2.ObjectiveValue())
+    thieu_sao = round(s2.ObjectiveValue())
     l1_sao = r + 2 * thieu_sao
     print(f"  Pha 2 (lệch L1) : tổng thiếu hụt dưới q={q} = {thieu_sao} "
           f"⇒ Σ|tải − {q}| = {r} + 2·{thieu_sao} = {l1_sao}  "

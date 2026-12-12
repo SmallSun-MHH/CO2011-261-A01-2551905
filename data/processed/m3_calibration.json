@@ -1,0 +1,109 @@
+{
+ "tham_so": {
+  "k": 4,
+  "c": 5,
+  "c_hieu_chinh_tren": "real",
+  "do_phu_chap_nhan": 0.9
+ },
+ "c_theo_chuoi_that": 5,
+ "c_theo_chuoi_tile": 16,
+ "thong_ke_cho_DFA": {
+  "so_ngay_lam_lien_tiep_toi_da_m": 4,
+  "ca_N_khong_nghi_ngay_sau": 6,
+  "tong_ca_N_co_ngay_sau": 26
+ },
+ "bang_k_thuc": {
+  "1": 0.0,
+  "2": 0.0411,
+  "3": 0.3699,
+  "4": 0.9589,
+  "5": 0.9863,
+  "6": 1.0,
+  "7": 1.0
+ },
+ "bang_c_thuc": {
+  "0": 0.0,
+  "1": 0.0959,
+  "2": 0.3288,
+  "3": 0.6575,
+  "4": 0.863,
+  "5": 0.9726,
+  "6": 1.0
+ },
+ "bang_c_tile": {
+  "0": 0.0,
+  "1": 0.0548,
+  "2": 0.0822,
+  "3": 0.1096,
+  "4": 0.2329,
+  "5": 0.274,
+  "6": 0.3699,
+  "7": 0.411,
+  "8": 0.5205,
+  "9": 0.6164,
+  "10": 0.6712,
+  "11": 0.6849,
+  "12": 0.7808,
+  "13": 0.8219,
+  "14": 0.863,
+  "15": 0.863,
+  "16": 0.9178,
+  "17": 0.9452,
+  "18": 0.9452,
+  "19": 0.9452,
+  "20": 0.9726,
+  "21": 1.0
+ },
+ "bang_ngay_lam_lien_tiep": {
+  "1": 0.1507,
+  "2": 0.6164,
+  "3": 0.8767,
+  "4": 0.9726,
+  "5": 0.9863,
+  "6": 1.0
+ },
+ "chia_ca": {
+  "mon_gio_bat_dau": [
+   7.0,
+   9.5,
+   13.0,
+   15.5,
+   18.25
+  ],
+  "nguong_M_A": 11.25,
+  "nguong_A_N": 16.875
+ },
+ "quy_tac_quy_doi_ngay": "majority",
+ "mat_mat_theo_quy_tac": {
+  "first": {
+   "phien_bi_bieu_dien_sai": 220,
+   "ty_le": 0.2861
+  },
+  "last": {
+   "phien_bi_bieu_dien_sai": 189,
+   "ty_le": 0.2458
+  },
+  "majority": {
+   "phien_bi_bieu_dien_sai": 176,
+   "ty_le": 0.2289
+  }
+ },
+ "tile": {
+  "so_chu_ky": 4,
+  "so_ngay": 108
+ },
+ "tai_theo_tuan_nguoi_ngay_lam_viec": [
+  15,
+  90,
+  184,
+  183
+ ],
+ "cua_so_that": {
+  "bat_dau": "2026-05-18",
+  "ket_thuc": "2026-06-13",
+  "so_ngay": 27,
+  "so_giam_thi": 73,
+  "so_phien": 769,
+  "so_nguoi_ngay_co_ca": 472
+ }
+}

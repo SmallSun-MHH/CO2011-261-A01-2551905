@@ -218,11 +218,35 @@ def plot_fairness_convergence(
     plt.close(fig)
 
 
-def run_simulation(n_periods: int = 60) -> dict[str, Any]:
-    """Chạy toàn bộ pipeline mô phỏng M4-A, kiểm định sai số và xuất biểu đồ."""
+def run_simulation(n_periods: int = 60, *, reuse_rolling_horizon: bool = True) -> dict[str, Any]:
+    """Chạy toàn bộ pipeline mô phỏng M4-A, kiểm định sai số và xuất biểu đồ.
+
+    Nếu `m4_dynamics/out/rolling_horizon.json` đã được sinh sẵn với cùng `n_periods`
+    và bộ tham số hiệu chỉnh `(a, b, r, F*)`, tái sử dụng trực tiếp để tránh giải lặp
+    120 lần CP-SAT giống hệt nhau.
+    """
     calib = load_or_fit_params()
     rec_analysis = analyze_recurrence_and_stability(calib)
-    rh_payload = run_comparison(DEFAULT_INSTANCE, n_periods=n_periods)
+
+    rh_payload = None
+    rh_cache_path = OUT_DIR / "rolling_horizon.json"
+    if reuse_rolling_horizon and rh_cache_path.exists():
+        try:
+            cached = json.loads(rh_cache_path.read_text(encoding="utf-8"))
+            cp = cached.get("calibration_params", {})
+            if (
+                int(cached.get("n_periods", -1)) == n_periods
+                and abs(float(cp.get("a", -1)) - float(calib["a"])) < 1e-12
+                and abs(float(cp.get("b", -1)) - float(calib["b"])) < 1e-12
+                and abs(float(cp.get("r", -1)) - float(calib["r"])) < 1e-12
+                and abs(float(cp.get("F_star", -1)) - float(calib["F_star"])) < 1e-12
+            ):
+                rh_payload = cached
+        except Exception:
+            rh_payload = None
+
+    if rh_payload is None:
+        rh_payload = run_comparison(DEFAULT_INSTANCE, n_periods=n_periods)
 
     cl = rh_payload["closed_loop"]
     ol = rh_payload["open_loop"]

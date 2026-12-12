@@ -129,27 +129,28 @@ def _fit_from_real_data(repo_root: Path = REPO) -> dict[str, Any]:
     }
 
 
-def load_or_fit_params(repo_root: Path = REPO) -> dict[str, Any]:
-    """Ưu tiên gọi `m4_dynamics/calibrate.py` (Task 16 của Kiệt) nếu đã có file;
-    nếu chưa có thì dùng hàm hiệu chỉnh thực nghiệm `_fit_from_real_data`."""
+def load_or_fit_params(repo_root: Path = REPO, *, force_recalibrate: bool = False) -> dict[str, Any]:
+    """Ưu tiên nạp tham số đã chuẩn hoá từ `data/processed/m4_params.json` (có `calibration_note`);
+    nếu chưa có hoặc yêu cầu tính lại thì gọi `m4_dynamics/calibrate.py` (quiet=True),
+    hoặc fallback sang `_fit_from_real_data`."""
     calib_script = repo_root / "m4_dynamics" / "calibrate.py"
     params_json = repo_root / "data" / "processed" / "m4_params.json"
+
+    if not force_recalibrate and params_json.exists():
+        try:
+            d = json.loads(params_json.read_text(encoding="utf-8"))
+            if all(k in d for k in ("a", "b", "r", "F_star", "l_bar", "rho_bar", "calibration_note")):
+                return d
+        except Exception:
+            pass
 
     if calib_script.exists():
         try:
             from m4_dynamics import calibrate as _cal  # type: ignore
             if hasattr(_cal, "run"):
-                res = _cal.run()
+                res = _cal.run(quiet=True)
                 if isinstance(res, dict) and all(k in res for k in ("a", "b", "r")):
                     return res
-        except Exception:
-            pass
-
-    if params_json.exists():
-        try:
-            d = json.loads(params_json.read_text(encoding="utf-8"))
-            if all(k in d for k in ("a", "b", "r", "F_star", "l_bar", "rho_bar")):
-                return d
         except Exception:
             pass
 

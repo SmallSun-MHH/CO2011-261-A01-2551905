@@ -30,7 +30,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from m2_ilp.model import build_params, solve_week
-from m2_ilp.preprocess import run as run_preprocess
+from m2_ilp.preprocess import (
+    extract_params_from_instance,
+    generate_location_preferences,
+    make_rng,
+)
 from m4_dynamics.recurrence import (
     compute_feedback_lambdas,
     load_or_fit_params,
@@ -43,9 +47,19 @@ SEED_INT = 43003334
 
 
 def load_m2_params(instance_path: Path = DEFAULT_INSTANCE, seed_int: int = SEED_INT) -> dict[str, Any]:
-    """Đọc instance_slice.json, chạy preprocess M2 và trả về dict params cho solve_week."""
+    """Đọc instance_slice.json và dựng dict params trong bộ nhớ cho solve_week
+    (không ghi đè lại 5 file JSON trong data/processed/ mỗi lần gọi)."""
     instance = json.loads(Path(instance_path).read_text(encoding="utf-8-sig"))
-    m2_data = run_preprocess(instance, seed_int=seed_int)
+    p_obj = extract_params_from_instance(instance)
+    prefs = generate_location_preferences(p_obj.I, p_obj.campuses, make_rng(seed_int))
+    m2_data = {
+        "I": p_obj.I,
+        "J": p_obj.J,
+        "capacity": p_obj.capacity,
+        "busy": p_obj.busy,
+        "campus": p_obj.campus,
+        "preferences": prefs,
+    }
     return build_params(instance, m2_data)
 
 

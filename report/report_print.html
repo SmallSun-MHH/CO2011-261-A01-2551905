@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Báo cáo BTL CO2011 — Bài toán Phân công Giám thị (CO2011-261-A01-2551905)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 19mm 20mm 19mm;
+    @bottom-center { content: counter(page); font-family: "Times New Roman", Georgia, serif; font-size: 9.5pt; color: #475569; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Times New Roman", Georgia, "Liberation Serif", serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    color: #111827;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+  .cover {
+    text-align: center;
+    padding: 28mm 8mm 18mm 8mm;
+    page-break-after: always;
+    border: 1.5pt solid #0f2744;
+    min-height: 245mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cover .uni { font-size: 12pt; font-weight: 700; letter-spacing: 0.4px; color: #0f2744; }
+  .cover .dept { font-size: 11pt; font-weight: 700; color: #1e3a5f; margin-top: 4px; }
+  .cover hr.rule { border: 0; border-top: 2px solid #0f2744; width: 45%; margin: 14px auto; }
+  .cover .course { font-size: 13pt; font-weight: 700; margin-top: 24px; color: #1e293b; }
+  .cover .title { font-size: 20pt; font-weight: 700; color: #0f2744; margin: 12px 0 8px 0; }
+  .cover .subtitle { font-size: 11pt; color: #334155; font-style: italic; }
+  .cover .meta-box {
+    margin: 26px auto;
+    padding: 14px 20px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    max-width: 88%;
+    text-align: left;
+    font-size: 10.5pt;
+  }
+  .cover .meta-box td { padding: 3px 10px 3px 0; vertical-align: top; }
+  .cover .date { font-size: 10.5pt; color: #475569; margin-top: 16px; }
+  h1 {
+    font-size: 14pt;
+    color: #0f2744;
+    border-bottom: 1.2pt solid #0f2744;
+    padding-bottom: 3px;
+    margin: 18px 0 9px 0;
+    page-break-after: avoid;
+  }
+  h2 {
+    font-size: 11.5pt;
+    color: #1e3a5f;
+    margin: 12px 0 5px 0;
+    page-break-after: avoid;
+  }
+  p { margin: 5px 0 7px 0; text-align: justify; }
+  ul, ol { margin: 4px 0 8px 0; padding-left: 20px; }
+  li { margin-bottom: 3px; text-align: justify; }
+  code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 9pt;
+    background: #f1f5f9;
+    padding: 1px 3px;
+    border-radius: 2px;
+  }
+  pre {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8.8pt;
+    background: #f8fafc;
+    border: 0.75pt solid #cbd5e1;
+    padding: 8px 10px;
+    margin: 7px 0;
+    white-space: pre-wrap;
+    page-break-inside: avoid;
+  }
+  .eq {
+    text-align: center;
+    font-style: italic;
+    margin: 7px 0 9px 0;
+    padding: 5px 8px;
+    background: #fafafa;
+    border-left: 2.5pt solid #0f2744;
+    font-size: 10.2pt;
+    page-break-inside: avoid;
+  }
+  .eq .lbl { float: right; font-style: normal; font-weight: 700; color: #334155; }
+  table.book {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 11px 0;
+    font-size: 9.2pt;
+    page-break-inside: avoid;
+  }
+  table.book caption {
+    font-weight: 700;
+    font-size: 9.5pt;
+    margin-bottom: 4px;
+    color: #0f2744;
+    text-align: left;
+  }
+  table.book th {
+    border-top: 1.2pt solid #0f2744;
+    border-bottom: 0.8pt solid #0f2744;
+    padding: 5px 6px;
+    text-align: left;
+    background: #f8fafc;
+    color: #0f2744;
+  }
+  table.book td {
+    padding: 4.5px 6px;
+    border-bottom: 0.4pt solid #e2e8f0;
+    vertical-align: top;
+  }
+  table.book tr:last-child td { border-bottom: 1.2pt solid #0f2744; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .fig {
+    text-align: center;
+    margin: 9px 0 11px 0;
+    page-break-inside: avoid;
+  }
+  .fig img { max-width: 96%; max-height: 82mm; border: 0.5pt solid #cbd5e1; }
+  .fig .cap { font-size: 9pt; color: #334155; margin-top: 4px; font-style: italic; }
+  .box {
+    border: 0.8pt solid #94a3b8;
+    border-left: 3pt solid #0f2744;
+    background: #f8fafc;
+    padding: 7px 10px;
+    margin: 8px 0;
+    page-break-inside: avoid;
+  }
+  .box.warn { border-left-color: #b91c1c; background: #fef2f2; }
+  .pb { page-break-before: always; }
+  .bib { font-size: 9pt; line-height: 1.38; }
+  .bib li { margin-bottom: 2.5px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div>
+    <div class="uni">ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH</div>
+    <div class="dept">TRƯỜNG ĐẠI HỌC BÁCH KHOA — KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH</div>
+    <hr class="rule">
+    <div class="course">BÁO CÁO BÀI TẬP LỚN MÔ HÌNH HÓA TOÁN HỌC (CO2011 — HK261)</div>
+    <div class="title">BÀI TOÁN PHÂN CÔNG GIÁM THỊ COI THI (IAP)</div>
+    <div class="subtitle">Logic Vị từ &amp; SAT → Quy hoạch Nguyên CP-SAT → Ô-tô-mát Hữu hạn → Hệ Động lực Rời rạc → Ứng dụng Web Streamlit</div>
+  </div>
+
+  <div class="meta-box">
+    <table>
+      <tr><td><strong>Mã nhóm (Team ID):</strong></td><td><code>CO2011-261-A01-2551905</code></td></tr>
+      <tr><td><strong>Hạt giống tái lập:</strong></td><td><code>seed = 43003334</code> · Trọng số mềm: <code>w_loc = 0.71</code>, <code>w_load = 1.62</code>, <code>w_fair = 1.33</code></td></tr>
+      <tr><td><strong>Lệnh tái tạo:</strong></td><td><code>pip install -r requirements.txt &amp;&amp; python run_all.py --seed $(cat data/seed.txt)</code></td></tr>
+      <tr><td><strong>Thành viên nhóm:</strong></td><td>
+        2551905 — Trần Anh Khôi<br>
+        2551907 — Trần Tuấn Kiệt<br>
+        2551909 — Trần Bùi Bảo Long<br>
+        2551918 — Nguyễn Phong Phú<br>
+        2551920 — Nguyễn Quang Phúc
+      </td></tr>
+    </table>
+  </div>
+
+  <div class="date">TP. Hồ Chí Minh — Tháng 12, 2026</div>
+</div>
+
+<h1>1. Tổng quan Bài toán, Dữ liệu Thực tế và Tính Tái lập</h1>
+<p>Bài toán Phân công Giám thị Coi thi (<em>Invigilator Assignment Problem</em>, IAP) tại Khoa KHMT &amp; KTMT yêu cầu phân bổ cán bộ coi thi vào các ca thi trên hai cơ sở (<code>Cơ sở 1</code> và <code>Cơ sở 2</code>) bảo đảm tuyệt đối các quy định nghiệp vụ, phân chia công bằng khối lượng công việc, tuân thủ luật giãn ca theo chuỗi ngày, và duy trì ổn định mệt mỏi dài hạn [1, 2, 3]. Toàn bộ hệ thống được xây dựng xuyên suốt 5 mô-đun trên cùng một tập dữ liệu ẩn danh thực tế (<code>data/dataset.csv</code>) và hạt giống tái lập tất định <code>seed = 43003334</code>:</p>
+<ul>
+  <li><strong>Dữ liệu thực tế toàn kỳ (M3, M4):</strong> 73 giám thị × 27 ngày thi liên tiếp (<code>2026-05-18</code> đến <code>2026-06-13</code>), gồm 769 lượt phân công phiên thi, tương ứng 472 người-ngày làm việc và 1.499 người-ngày nghỉ (tổng 1.971 người-ngày).</li>
+  <li><strong>Lát cắt ngày cao điểm (M1, M2, M4):</strong> Ngày <code>2026-05-28</code> gồm |I| = 18 giám thị, |J| = 6 ca thi được định danh theo cặp <code>(MS Ca thi, Cơ sở)</code> (Quyết định D1), tổng sức chứa ∑C<sub>j</sub> = 21 lượt gán, có 1 cặp ca chồng giờ lúc 13g00 (<code>20260528_3@CS1</code> cần 1 người và <code>20260528_3@CS2</code> cần 14 người) và 15 cặp lịch bận <code>Busy</code> suy trực tiếp từ lịch gốc.</li>
+  <li><strong>Tính tái lập 100%:</strong> Mọi con số, tệp JSON và biểu đồ trong báo cáo đều được sinh lại từ lệnh <code>python run_all.py --seed 43003334</code> mà không có bất kỳ số liệu sửa tay nào.</li>
+</ul>
+
+<table class="book">
+  <caption>Bảng 1: Kiến trúc tích hợp 5 mô-đun và cổng tự kiểm định độc lập trong kho mã nguồn</caption>
+  <thead><tr><th>Mô-đun</th><th>Bài toán cốt lõi</th><th>Công cụ / Thuật toán</th><th>Cổng kiểm định</th></tr></thead>
+  <tbody>
+    <tr><td><strong>M1: Logic</strong></td><td>Đặc tả FOL, CNF/SAT, MUS, Logic → LP</td><td>PySAT (<code>Glucose3</code>, <code>seqcounter</code>)</td><td><code>tools/check_m1.py</code></td></tr>
+    <tr><td><strong>M2: ILP</strong></td><td>Tối ưu từ điển 2 pha, đối sánh Baseline, PuLP</td><td>OR-Tools CP-SAT, PuLP CBC</td><td><code>tools/check_m2.py</code></td></tr>
+    <tr><td><strong>M3: Automata</strong></td><td>4 DFA thời gian, Hopcroft, <code>AddAutomaton</code></td><td>Myhill–Nerode, Bổ đề bơm</td><td><code>tools/check_m3.py</code></td></tr>
+    <tr><td><strong>M4: Dynamics</strong></td><td>Hệ động lực mệt mỏi vòng đóng M4-A</td><td>Lyapunov, Logit, Ablation, Markov</td><td><code>tools/check_m4.py</code></td></tr>
+    <tr><td><strong>M5: Web App</strong></td><td>Ứng dụng hỗ trợ ra quyết định 3 tab</td><td>Streamlit, <code>@st.cache_data</code></td><td><code>tools/check_m5.py</code></td></tr>
+  </tbody>
+</table>
+
+<h1>2. Module 1: Đặc tả Logic, Mã hóa CNF/SAT và Cầu nối Logic → LP</h1>
+
+<h2>2.1. Đặc tả Vị từ Bậc nhất (Yêu cầu 1.1)</h2>
+<p>Trên tập giám thị I, tập ca thi J = {(MS Ca thi, Cơ sở)} và tập cơ sở C = {CS1, CS2}, bộ vị từ gồm <code>Assign(i,j)</code>, <code>Overlap(j,k)</code>, <code>Busy(i,j)</code>, <code>Eligible(i,j)</code>, <code>AtCampus(j,c)</code>, <code>Cap(j,n)</code>, <code>Prefer(i,c)</code> và <code>MaxLoad(i,L)</code> [7, 8, 9]. Năm ràng buộc cứng trong <code>m1_logic/spec.md</code> được phát biểu chặt chẽ:</p>
+<div class="eq"><span class="lbl">(H1)</span>∀i ∈ I, ∀j, k ∈ J : (Overlap(j, k) ∧ Assign(i, j)) → ¬Assign(i, k)</div>
+<div class="eq"><span class="lbl">(H2)</span>∀i ∈ I, ∀j ∈ J : Busy(i, j) → ¬Assign(i, j)</div>
+<div class="eq"><span class="lbl">(H3)</span>∀i ∈ I, ∀j ∈ J : Assign(i, j) → Eligible(i, j)</div>
+<div class="eq"><span class="lbl">(H4)</span>∀i ∈ I, ∀j ∈ J : Assign(i, j) → ∃c ∈ C, AtCampus(j, c)</div>
+<div class="eq"><span class="lbl">(H5)</span>∀j ∈ J, ∀n ∈ ℕ : Cap(j, n) → (∃<sup>=n</sup> i ∈ I) Assign(i, j)</div>
+<p>Hai ràng buộc mềm chuẩn bị cho Module 2 gồm S1 (phạt khi nhận ca ngoài cơ sở ưu tiên <code>Prefer(i,c)</code>, do duy nhất <code>m2_ilp/preprocess.py</code> sinh theo Quyết định D8) và S2 (phạt khi tổng tải trong ngày vượt <code>MaxLoad(i) = 2</code>).</p>
+
+<h2>2.2. Mã hóa CNF, Giải SAT và Lõi Bất khả thỏa Tối thiểu MUS (Yêu cầu 1.2)</h2>
+<p>Nút cổ chai của mã hóa CNF là ràng buộc đếm sĩ số H5 [10]. Với mã hóa tổ hợp vét cạn (<em>binomial</em>), riêng ràng buộc tối đa 2 người trên 18 giám thị cho <em>một</em> ca đã tốn C(18, 3) = 816 mệnh đề (và với ca 14 người lên tới C(18, 5) = 8.568 mệnh đề). Bằng bộ mã hóa tuần tự <code>seqcounter</code> bậc đa thức O(|I|·C<sub>j</sub>), toàn bộ lát dữ liệu chỉ cần <strong>378 biến</strong> và <strong>641 mệnh đề CNF</strong> (H1: 18, H2: 15, H5: 608).</p>
+
+<table class="book">
+  <caption>Bảng 2: Kết quả kiểm định SAT và lõi bất khả thỏa tối thiểu MUS (<code>m1_logic/sat_check.py</code>)</caption>
+  <thead><tr><th>Kịch bản</th><th>Kết quả (<code>Glucose3</code>)</th><th>Chi tiết &amp; Kiểm chứng</th></tr></thead>
+  <tbody>
+    <tr><td>Lát nguyên bản (|I|=18)</td><td><strong>SAT</strong> (0.005s)</td><td>378 biến, 641 mệnh đề → 21 lượt gán hợp lệ 5/5 ràng buộc cứng.</td></tr>
+    <tr><td>Siết tập giám thị (N* = 14)</td><td><strong>UNSAT</strong> (40 nhóm, 351 mệnh đề)</td><td>Chặt nhị phân tìm ngưỡng bất khả thỏa chính xác N* = 14/18.</td></tr>
+    <tr><td>Deletion-based MUS</td><td><strong>2 nhóm tối thiểu</strong> (3/3 ĐẠT)</td><td><code>AVAIL[CB010@20260528_3@CS2]</code> &amp; <code>CAP_GE[CS2 ≥ 14]</code>. Bỏ 1 trong 2 → SAT.</td></tr>
+  </tbody>
+</table>
+
+<p>Kết luận toán học chặt chẽ từ lõi MUS: lát siết này bất khả thỏa tuyệt đối; để khôi phục tính khả thi buộc phải nới lỏng hoặc bỏ ít nhất một trong hai luật trong lõi (không hàm mục tiêu hay phép nới lỏng LP nào giải cứu được).</p>
+
+<h2>2.3. Cầu nối Logic → LP / ILP (Yêu cầu 1.3)</h2>
+<p>Ánh xạ biến nhị phân x<sub>i,j</sub> ∈ {0, 1} sao cho x<sub>i,j</sub> = 1 ⇔ Assign(i, j). Bảng 3 tổng hợp quy tắc chuyển đổi trong <code>m1_logic/bang_logic_to_lp.py</code> và <code>m1_logic/logic_to_lp.md</code>. Trên ví dụ mẫu 2 giám thị {CB1, CB2} với Busy(CB1, s) = True và Cap(s) = 1, nghiệm LP (a<sub>1</sub>=0, a<sub>2</sub>=1) khớp 100% nghiệm SAT.</p>
+
+<table class="book">
+  <caption>Bảng 3: Ánh xạ mệnh đề Logic / CNF sang ràng buộc tuyến tính 0/1</caption>
+  <thead><tr><th>Quy tắc</th><th>Biểu thức Logic / CNF</th><th>Ràng buộc tuyến tính 0/1</th><th>Ưu thế ILP so với CNF</th></tr></thead>
+  <tbody>
+    <tr><td>Mệnh đề tổng quát</td><td>(⋁<sub>p∈P</sub> a<sub>p</sub>) ∨ (⋁<sub>q∈N</sub> ¬a<sub>q</sub>)</td><td>∑<sub>p∈P</sub> x<sub>p</sub> + ∑<sub>q∈N</sub>(1 − x<sub>q</sub>) ≥ 1</td><td>1 mệnh đề ↔ 1 BĐT</td></tr>
+    <tr><td>H1 (Không trùng ca)</td><td>¬x<sub>i,j</sub> ∨ ¬x<sub>i,k</sub></td><td>x<sub>i,j</sub> + x<sub>i,k</sub> ≤ 1</td><td>Tuyến tính trực tiếp</td></tr>
+    <tr><td>H2, H3, H4</td><td>Busy(i,j) → ¬Assign(i,j)</td><td>x<sub>i,j</sub> = 0</td><td>Cố định biến tức thì</td></tr>
+    <tr><td>H5 (Đúng sĩ số)</td><td>(∃<sup>=C<sub>j</sub></sup> i) Assign(i, j)</td><td>∑<sub>i∈I</sub> x<sub>i,j</sub> = C<sub>j</sub></td><td>1 đẳng thức vs O(|I|·C<sub>j</sub>) CNF</td></tr>
+    <tr><td>S1 (Ưu tiên cơ sở)</td><td>x<sub>i,j</sub> ∧ (campus(j) ≠ prefer(i))</td><td>+ w<sub>loc</sub> ∑<sub>j: khác CS</sub> x<sub>i,j</sub></td><td>Tuyến tính tự nhiên</td></tr>
+    <tr><td>S2 (Vượt tải mềm)</td><td>ℓ<sub>i</sub> &gt; MaxLoad(i)</td><td>v<sub>i</sub> ≥ ∑<sub>j</sub> x<sub>i,j</sub> − L<sub>i</sub>, v<sub>i</sub> ≥ 0</td><td>Chặt hơn Big-M lỏng</td></tr>
+  </tbody>
+</table>
+
+<h1 class="pb">3. Module 2: Mô hình Quy hoạch Nguyên CP-SAT Từ điển 2 Pha</h1>
+
+<h2>3.1. Mô hình Toán học và Hàm mục tiêu Từ điển (Yêu cầu 2.1–2.7)</h2>
+<p>Trên lát ngày <code>2026-05-28</code> (108 biến nhị phân x<sub>i,j</sub> ∈ {0,1}), đặt tổng tải ℓ<sub>i</sub> = ∑<sub>j∈J</sub> x<sub>i,j</sub> và tải lý tưởng nguyên q = ⌊21/18⌋ = 1 (nguồn duy nhất <code>model.tai_ly_tuong</code>). Để loại trừ suy biến của hàm min-max, <code>m2_ilp/model.py</code> giải bài toán từ điển 2 pha trên thang nguyên <code>SCALE = 100</code> với <code>workers = 1</code>, <code>random_seed = 43003334</code> [13, 14]:</p>
+<div class="eq"><span class="lbl">(Pha 1)</span>t* = min t &nbsp;&nbsp; s.t. &nbsp; t ≥ ℓ<sub>i</sub> ∀i ∈ I, &nbsp; thỏa H1–H5 &nbsp;&nbsp; ⇒ &nbsp;&nbsp; t* = 2 ca/người (OPTIMAL)</div>
+<div class="eq"><span class="lbl">(Pha 2)</span>min &nbsp; w<sub>fair</sub> ∑<sub>i</sub> |ℓ<sub>i</sub> − q| + w<sub>loc</sub> S<sub>1</sub> + w<sub>load</sub> S<sub>2</sub> + ∑<sub>i</sub> λ<sub>i</sub> ℓ<sub>i</sub> &nbsp;&nbsp; s.t. &nbsp; ℓ<sub>i</sub> ≤ t*, &nbsp; thỏa H1–H5</div>
+<p>Biến độ lệch d<sub>i</sub> = |ℓ<sub>i</sub> − q| được tuyến tính hóa chặt qua biến phụ e<sub>i</sub> = ℓ<sub>i</sub> − q trước khi gọi <code>AddAbsEquality(d_i, e_i)</code> (Quyết định D10). Tham số λ<sub>i</sub> mặc định bằng 0 ở M2 và là cổng phản hồi trực tiếp cho vòng kín M4.</p>
+
+<h2>3.2. Đối sánh với Lịch gốc (2.9) và Đối chứng Độc lập PuLP (2.8)</h2>
+<table class="book">
+  <caption>Bảng 4: Đối sánh CP-SAT 2 pha và lịch phân công gốc ngày 28/05/2026 (<code>m2_ilp/out/benchmark.json</code>)</caption>
+  <thead><tr><th>Chỉ số (cùng hàm <code>baseline.chi_so</code>)</th><th class="num">CP-SAT 2 pha</th><th class="num">Lịch gốc</th><th>Kết quả</th></tr></thead>
+  <tbody>
+    <tr><td>Ràng buộc cứng H1–H5</td><td class="num">5/5 ĐẠT</td><td class="num">5/5 ĐẠT</td><td>Cùng miền hợp lệ</td></tr>
+    <tr><td>Tải lớn nhất (max<sub>i</sub> ℓ<sub>i</sub>)</td><td class="num"><strong>2</strong></td><td class="num">3 (<code>CB010</code>)</td><td><strong>Thắng</strong></td></tr>
+    <tr><td>Khoảng tải (max − min)</td><td class="num"><strong>1</strong> (1–2)</td><td class="num">2 (1–3)</td><td><strong>Thắng</strong></td></tr>
+    <tr><td>Độ lệch L1 quanh q = 1</td><td class="num">3</td><td class="num">3</td><td>Hòa (đạt cận dưới)</td></tr>
+    <tr><td>Chỉ số công bằng Jain (↑)</td><td class="num"><strong>0.9074</strong></td><td class="num">0.8448</td><td><strong>Thắng</strong></td></tr>
+    <tr><td>Hệ số bất bình đẳng Gini (↓)</td><td class="num"><strong>0.1190</strong></td><td class="num">0.1296</td><td><strong>Thắng</strong></td></tr>
+    <tr><td>Vi phạm S1 (cơ sở) / S2 (vượt tải)</td><td class="num"><strong>0 / 0</strong></td><td class="num">3 / 1</td><td><strong>Thắng cả 2</strong></td></tr>
+    <tr><td>Tổng hàm mục tiêu Pha 2</td><td class="num"><strong>3.9900</strong></td><td class="num">7.7400</td><td><strong>Thắng (−48.4%)</strong></td></tr>
+  </tbody>
+</table>
+<p>CP-SAT thắng <strong>7/8 chỉ số</strong>, hòa 1/8, thua 0/8 với thời gian giải trung vị <strong>0.074s</strong>. Script đối chứng độc lập <code>m2_ilp/crosscheck_pulp.py</code> khớp <strong>60/60 cấu hình</strong> giữa CP-SAT và PuLP CBC (và từng phát hiện chính lỗi <code>AddAbsEquality</code> ở tuần 06 tại thử nghiệm 11).</p>
+
+<h2>3.3. Phản ví dụ Mô hình Sai &amp; Khoảng cách LP-Relaxation (Yêu cầu 2.10)</h2>
+<p>Script <code>m2_ilp/counterexample_lp_relax.py</code> kiểm chứng thực thi 4 phản ví dụ tường minh: (1) Min-max 2 người/1 ca cho LP x = 0.5 (Z<sub>LP</sub> = 0.5 &lt; Z<sub>ILP</sub> = 1.0, gap = 0.5); (2) 3 ca đôi một trùng giờ trên 2 giám thị: ILP <code>Infeasible</code> nhưng LP ràng buộc đôi một vẫn khả thi với 6/6 biến bằng 0.5 (thêm lát cắt clique ∑x ≤ 1 khắc phục triệt để); (3) Bỏ ràng buộc H1 cho phép 1 người coi 2 phòng cùng giờ; (4) Trên lát dữ liệu thật của nhóm, LP-relaxation cho đỉnh tải <strong>1.1667</strong> (20 biến phân số) so với đỉnh tải nguyên <strong>2.0000</strong>.</p>
+
+<h1>4. Module 3: Quy tắc Thời gian bằng Ô-tô-mát Hữu hạn và Bổ đề Bơm</h1>
+
+<h2>4.1. Chuỗi Lịch Thực tế và 4 DFA Luật Thời gian (Yêu cầu 3.1, 3.4a)</h2>
+<p>Trên bảng chữ cái Σ = {<code>M</code>, <code>A</code>, <code>N</code>, <code>-</code>}, <code>strings_from_data.py</code> xác định hai ngưỡng chia ca tự động tại 11.25g và 16.875g, quy đổi 769 phiên thi thành 73 chuỗi dài 27 ngày bằng quy tắc <code>majority</code> (mất mát nhỏ nhất <strong>22.89%</strong> so với 24.58% <code>last</code> và 28.61% <code>first</code>). Hiệu chỉnh ngưỡng phủ ≥ 90% cho k = 4 (95.89% thỏa) và c = 5 (97.26% thỏa). Cả 4 DFA khớp vị từ vét cạn trên toàn bộ <strong>87.381 chuỗi</strong> dài ≤ 8 và 73 chuỗi thật (0 sai khác).</p>
+
+<table class="book">
+  <caption>Bảng 5: Bốn DFA luật thời gian, số trạng thái và nhân chứng không thừa (<code>product_report.json</code>)</caption>
+  <thead><tr><th>Luật</th><th>Quy định trên Σ = {M, A, N, -}</th><th class="num">Trạng thái</th><th class="num">Vi phạm thật</th><th>Chuỗi chỉ luật này chặn</th></tr></thead>
+  <tbody>
+    <tr><td><strong>R1</strong></td><td>Không quá m = 2 ngày làm liên tiếp</td><td class="num">4</td><td class="num">28 / 73</td><td><code>MMM</code></td></tr>
+    <tr><td><strong>R2</strong></td><td>Làm ca Đêm <code>N</code> thì hôm sau phải nghỉ <code>-</code></td><td class="num">3</td><td class="num">4 / 73</td><td><code>NM</code></td></tr>
+    <tr><td><strong>R3</strong></td><td>Tối đa k = 4 ca trong mọi cửa sổ 7 ngày</td><td class="num">58</td><td class="num">3 / 73</td><td><code>MM-MM-M</code></td></tr>
+    <tr><td><strong>R4</strong></td><td>|#M − #A| ≤ c = 5 tại mọi tiền tố</td><td class="num">12</td><td class="num">2 / 73</td><td><code>MM-MM--MM</code></td></tr>
+  </tbody>
+</table>
+
+<h2>4.2. Tích DFA, Tối thiểu hóa Hopcroft và Nhân chứng Myhill–Nerode (Yêu cầu 3.2)</h2>
+<p>Phép giao đồng bộ và tối thiểu hóa Hopcroft O(n|Σ|log n) trong <code>product_minimize.py</code> [11, 12] rút gọn trạng thái từ <strong>8.352 lý thuyết</strong> → <strong>3.108 đạt tới</strong> (704 chấp nhận) → <strong>155 trạng thái tối thiểu</strong> (154 chấp nhận + 1 bẫy, 402 cung chuyển sống). BFS trên tích chứng minh tương đương tuyệt đối, và hàm <code>bang_myhill_nerode</code> xuất tường minh hậu tố phân biệt ngắn nhất z cho cả <strong>C(155, 2) = 11.935 / 11.935 cặp trạng thái</strong> (độ dài |z| ≤ 10, 0 sai; ví dụ cặp (s<sub>56</sub>, s<sub>57</sub>) có nhân chứng <code>--MM-MM--M</code>).</p>
+
+<h2>4.3. Nhúng <code>AddAutomaton</code> vào ILP (Yêu cầu 3.3) và Bổ đề Bơm (3.4b–c)</h2>
+<p>Nhúng DFA tối thiểu 154 trạng thái sống vào CP-SAT bằng <code>AddAutomaton</code> [5, 6] trên toàn chân trời 73 × 27 ngày (472 ngày-công, q = 6, dư r = 34). Nhờ biến đổi mục tiêu Pha 2 sang biến thiếu hụt ∑|ℓ<sub>i</sub> − 6| = 34 + 2∑max(0, 6 − ℓ<sub>i</sub>) (Quyết định D15), CP-SAT chứng minh tối ưu toàn cục tức thì: <strong>73/73 giám thị thỏa cả 4 luật</strong> (lịch thật: 42/73), đỉnh tải giảm từ 9 → <strong>7</strong>, khoảng tải giảm từ 7 → <strong>1</strong> (6–7 ngày), độ lệch L1 giảm từ 86 → <strong>34</strong>.</p>
+
+<div class="box">
+  <strong>Chứng minh phi chính quy của L = {w ∈ Σ* : #M(w) = #A(w)} (3 bước — <code>pumping_proof.md</code>):</strong><br>
+  <strong>Bước 1:</strong> M*A* chính quy (DFA 3 trạng thái), và L ∩ M*A* = {M<sup>n</sup>A<sup>n</sup> : n ≥ 0} = L'.<br>
+  <strong>Bước 2:</strong> Giả sử L' chính quy với độ dài bơm p ≥ 1. Chọn w = M<sup>p</sup>A<sup>p</sup> ∈ L'. Mọi tách w = xyz thỏa |xy| ≤ p, |y| ≥ 1 đều ép y = M<sup>k</sup> (k ≥ 1). Bơm i = 2 cho xy<sup>2</sup>z = M<sup>p+k</sup>A<sup>p</sup> ∉ L' (mâu thuẫn) ⇒ L' không chính quy.<br>
+  <strong>Bước 3:</strong> Do lớp ngôn ngữ chính quy đóng dưới phép giao, suy ra L không chính quy (đã kiểm vét cạn trên p = 1..12 tại <code>check_pumping.py</code>). <em>Lưu ý kỳ hữu hạn T = 27:</em> L ∩ Σ<sup>T</sup> hữu hạn nhưng DFA bùng nổ theo T, nên luật cục bộ (R1–R4) đưa vào <code>AddAutomaton</code> còn luật đếm toàn cục (#M = #A) viết thẳng bằng 1 phương trình tuyến tính ILP.
+</div>
+
+<h1 class="pb">5. Module 4: Hệ Động lực Mệt mỏi Vòng lặp đóng (M4-A) &amp; Rà soát Trung thực</h1>
+
+<h2>5.1. Bác bỏ Bộ tích lũy Thô, Phương trình Sai phân và Ổn định (Yêu cầu 4.1–4.2)</h2>
+<p>Bộ tích lũy tải thô w<sub>n+1</sub> = w<sub>n</sub> + A<sub>n</sub>x<sub>n</sub> có ma trận Jacobi J = I<sub>18</sub> (mọi trị riêng bằng 1 trên đường tròn đơn vị), không có điểm bất động hữu hạn khi l̄ = 21/18 = 7/6 &gt; 0. Nhóm chọn hướng <strong>M4-A</strong> với phương trình sai phân mệt mỏi có suy giảm [15, 16, 17]:</p>
+<div class="eq"><span class="lbl">(M4-A)</span>F<sub>i,n+1</sub> = a·F<sub>i,n</sub> + b·ℓ̂<sub>i,n</sub> − r·ρ̂<sub>i,n</sub>, &nbsp;&nbsp; ρ̂<sub>i,n</sub> = L<sub>max</sub> − ℓ̂<sub>i,n</sub>, &nbsp;&nbsp; L<sub>max</sub> = 2</div>
+<p>Với quy ước a = 1499/1971 ≈ 0.760528 ∈ (0, 1), r = 0.139692, và b = 0.33925200 giải từ chuẩn hóa F* = l̄ (làm tròn a, r trước khi giải b theo D20), hệ có điểm bất động giải tích duy nhất <strong>F* = 7/6 ≈ 1.16666667</strong> ổn định tiệm cận toàn cục (|f'(F*)| = a &lt; 1, bán rã 2.53 kỳ, hàm Lyapunov V(F) = ∑(F<sub>i</sub> − F*)<sup>2</sup> giảm nghiêm ngặt).</p>
+
+<h2>5.2. Vòng lặp đóng Rolling-Horizon và Tách biệt Công bằng (Yêu cầu 4.3)</h2>
+<p>Luật phản hồi vượt ngưỡng kép (w<sub>loc</sub>, 2w<sub>fair</sub> − w<sub>loc</sub>) = (0.71, 1.95) trong <code>rolling_horizon.py</code> xoay vòng 3 suất ca kép qua 18 giám thị theo chu kỳ W = 18/gcd(18, 21) = 6 kỳ. Sau N = 60 kỳ: vòng mở phân cực spread = <strong>60 ca</strong> (Jain = 0.9074, Gini = 0.1190), còn vòng đóng đạt spread = <strong>0 ca</strong> (Jain = 1.0000, Gini = 0.0000), 5/5 ràng buộc cứng đạt 60/60 kỳ, sai số mệt mỏi trung bình chu kỳ max<sub>i</sub>|F<sub>eff,i,60</sub> − F*| = <strong>3.30×10<sup>−7</sup></strong> ≪ 10<sup>−3</sup>.</p>
+
+<div class="fig">
+  <img src="../m4_dynamics/out/fatigue_trajectories.png" alt="Fatigue trajectories">
+  <div class="cap">Hình 1: Quỹ đạo mệt mỏi 60 kỳ — Vòng đóng hội tụ về F* = 7/6 vs Vòng mở phân cực 2 tầng (2.833 vs 0.833).</div>
+</div>
+
+<div class="fig">
+  <img src="../m4_dynamics/out/fairness_convergence.png" alt="Fairness convergence">
+  <div class="cap">Hình 2: Công bằng tích lũy (Spread, Jain, Gini) và hàm Lyapunov V(F<sup>(n)</sup>) giảm đơn điệu nghiêm ngặt.</div>
+</div>
+
+<table class="book">
+  <caption>Bảng 6: Thí nghiệm tách biệt 4 luật phản hồi trên cùng 60 kỳ (<code>m4_dynamics/out/fairness_ablation.json</code>)</caption>
+  <thead><tr><th>Luật</th><th>5/5 cứng</th><th class="num">Trải tải (k60)</th><th class="num">Max (k7–60)</th><th class="num">Jain</th><th class="num">Biên độ F<sub>raw</sub></th><th class="num">|TB<sub>6</sub>(F<sub>raw</sub>)−F*|</th></tr></thead>
+  <tbody>
+    <tr><td><code>OL</code> (vòng mở, λ=0)</td><td>ĐẠT</td><td class="num">60</td><td class="num">60</td><td class="num">0.907407</td><td class="num">0.0000</td><td class="num">1.67e+00</td></tr>
+    <tr><td><code>W</code> (chỉ tải)</td><td>ĐẠT</td><td class="num">0</td><td class="num">1</td><td class="num">1.000000</td><td class="num">0.4428</td><td class="num">1.08e−07</td></tr>
+    <tr><td><strong><code>F</code> (chỉ mệt mỏi thật F<sub>raw</sub>)</strong></td><td>ĐẠT</td><td class="num"><strong>2</strong></td><td class="num"><strong>2</strong></td><td class="num"><strong>0.999955</strong></td><td class="num">0.4428</td><td class="num">3.62e−08</td></tr>
+    <tr><td><code>W+F</code> (khớp <code>rolling_horizon</code>)</td><td>ĐẠT</td><td class="num">0</td><td class="num">1</td><td class="num">1.000000</td><td class="num">0.4428</td><td class="num">4.27e−08</td></tr>
+  </tbody>
+</table>
+<p><strong>Luận điểm công bằng trung thực:</strong> Riêng luật <code>W</code> đã đạt trải tải 0, nên bằng chứng thực chất cho phản hồi mệt mỏi nằm ở luật <code>F</code>: chỉ dùng trạng thái mệt mỏi thật F<sub>raw</sub> (không sổ tải) vẫn chặn bất công ≤ <strong>2 ca</strong> suốt kỳ 7–60 (vòng mở tăng tuyến tính tới 60 ca). Mệt mỏi tức thời F<sub>raw</sub> về quỹ đạo tuần hoàn chu kỳ 6 (biên độ 0.443) có trung bình chu kỳ khớp F* tới 4.3×10<sup>−8</sup>.</p>
+
+<h2>5.3. Nhiễu loạn Nghỉ ốm, Nhận dạng Tham số và Xích Markov (Yêu cầu 4.4)</h2>
+<p>Khi khóa <code>CB003, CB005</code> ở kỳ 19–20 kèm xung +0.85, bộ giải M2 giữ 5/5 ràng buộc cứng, vọt lố cực đại 0.5669, hồi phục về ngưỡng 10<sup>−2</sup> sau τ<sub>rec</sub> = <strong>20 kỳ</strong> (≤ cận lý thuyết 21 kỳ tại quy ước a = 0.7605), spread tải cuối về lại <strong>0 ca</strong>. Xích Markov 3 trạng thái trên <strong>1.898 bước chuyển</strong> thật là ergodic với π = (0.7520, 0.2356, 0.0124), SLEM |λ<sub>2</sub>| = 0.1607, τ<sub>mix</sub>(10<sup>−6</sup>) = 8 bước.</p>
+
+<div class="fig">
+  <img src="../m4_dynamics/out/perturbation_recovery.png" alt="Perturbation recovery">
+  <div class="cap">Hình 3: Phản hồi sau cú sốc nghỉ ốm đột xuất (CB003, CB005 màu đỏ, kỳ 19–20) và độ nhạy theo γ.</div>
+</div>
+
+<div class="box warn">
+  <strong>Giới hạn nhận dạng tham số (<code>m4_dynamics/identify.py</code> — Rà soát trung thực):</strong><br>
+  (1) F* = l̄ là <strong>đẳng thức chuẩn hóa</strong> đúng với mọi (a, r) (lệch 4.0×10<sup>−15</sup> trên 8 cặp thử), không phải bằng chứng khớp dữ liệu.<br>
+  (2) Hồi quy logit khử hiệu ứng ngày trên 73×27 ngày thấy tín hiệu giãn ca có ý nghĩa (β = −0.398, z = −2.54, p = 0.011 tại a<sub>MLE</sub> = 0), nhưng vùng tin cậy 95% của a là [0; 0.25] ∪ {0.95} — quy ước a = 0.7605 nằm <strong>ngoài</strong> vùng 95% (Δℓ = −3.11).<br>
+  (3) Sự gần nhau giữa π<sub>Rest</sub> = 0.7520 và a = 0.7605 là hệ quả định nghĩa trên cùng chuỗi, không phải kiểm chứng độc lập.
+</div>
+
+<div class="fig">
+  <img src="../m4_dynamics/out/identify_profile.png" alt="Identify profile likelihood">
+  <div class="cap">Hình 4: Hồ sơ hợp lý (profile likelihood) theo a trên 73 giám thị × 27 ngày thật, khử hiệu ứng cố định theo ngày.</div>
+</div>
+
+<table class="book">
+  <caption>Bảng 7: Độ nhạy của thí nghiệm nhiễu loạn theo quy ước a (<code>m4_dynamics/out/identify.json</code>)</caption>
+  <thead><tr><th class="num">a</th><th>5/5 cứng</th><th class="num">Vọt lố</th><th class="num">Hồi phục (10<sup>−2</sup>)</th><th class="num">Cận LT</th><th class="num">Sai số cuối</th><th class="num">Chênh tải cuối</th></tr></thead>
+  <tbody>
+    <tr><td class="num">0.3000</td><td>ĐẠT</td><td class="num">0.4452</td><td class="num">10 kỳ</td><td class="num">12 kỳ</td><td class="num">0.00e+00</td><td class="num">0</td></tr>
+    <tr><td class="num">0.5000</td><td>ĐẠT</td><td class="num">0.3559</td><td class="num">12 kỳ</td><td class="num">13 kỳ</td><td class="num">0.00e+00</td><td class="num">0</td></tr>
+    <tr><td class="num"><strong>0.7605</strong></td><td><strong>ĐẠT</strong></td><td class="num"><strong>0.5669</strong></td><td class="num"><strong>20 kỳ</strong></td><td class="num"><strong>21 kỳ</strong></td><td class="num"><strong>3.20e−05</strong></td><td class="num"><strong>0</strong></td></tr>
+    <tr><td class="num">0.9000</td><td>ĐẠT</td><td class="num">0.7195</td><td class="num">Chưa kịp (60 kỳ)</td><td class="num">46 kỳ</td><td class="num">1.33e−02</td><td class="num">0</td></tr>
+  </tbody>
+</table>
+<p><strong>Kết luận đứng vững vs phụ thuộc:</strong> 5/5 ràng buộc cứng và chênh tải cuối = 0 đứng vững trên <em>mọi</em> a đã thử; riêng thời gian hồi phục τ<sub>rec</sub> phụ thuộc trực tiếp vào a (10–20 kỳ, và không kịp trong 60 kỳ tại a = 0.9).</p>
+
+<h1 class="pb">6. Module 5: Tích hợp Hệ thống và Ứng dụng Web Streamlit</h1>
+<p>Ứng dụng <code>streamlit run app/app.py</code> đóng gói thành package Python chuẩn (<code>app/__init__.py</code> đảm bảo tương thích thứ tự <code>sys.path</code> thực tế của Streamlit CLI), tích hợp đồng bộ cả 4 mô-đun trên một trang làm việc:</p>
+<ul>
+  <li><strong>Thanh trạng thái 4 mô-đun &amp; Bộ chọn/tải dữ liệu (Sidebar):</strong> Đọc động JSON qua <code>@st.cache_data</code> theo <code>mtime</code> (0 lần ghi đĩa khi tương tác), báo lỗi tường minh bằng <code>st.error</code> nếu thiếu tệp kết quả thay vì hiển thị số giả. Hỗ trợ <code>st.file_uploader</code> nạp tệp CSV mới và chạy trực tiếp M1 SAT + M2 CP-SAT trong bộ nhớ.</li>
+  <li><strong>Tab 1 — Phân công &amp; Xung đột (<code>app/views/plan.py</code>):</strong> Bảng lịch 18×6, biểu đồ đối sánh CP-SAT vs Baseline, lõi MUS M1 và <strong>What-If Scenario Solver</strong> trực tiếp (khóa 4 giám thị lập tức kích hoạt <code>VÔ NGHIỆM</code> khớp ngưỡng N* = 14/18).</li>
+  <li><strong>Tab 2 — Chuỗi ca &amp; Otomat (<code>app/app.py</code> / hook <code>app/views/temporal.py</code>):</strong> Nhập chuỗi w ∈ {M,A,N,-}* chạy vết chuyển trạng thái từng ngày qua DFA tối thiểu 155 trạng thái và 4 luật R1–R4, quét 73 giám thị × 27 ngày và đối sánh lịch thật vs ILP + <code>AddAutomaton</code>.</li>
+  <li><strong>Tab 3 — Động lực Mệt mỏi &amp; Công bằng (<code>app/views/dynamics.py</code>):</strong> 5 phân mục trực quan gồm Quỹ đạo F*, Công bằng &amp; Lyapunov, Nhiễu loạn &amp; độ nhạy γ, Nhận dạng <code>identify.py</code> + Tách biệt 4 luật <code>fairness_ablation.py</code>, và Xích Markov + bộ mô phỏng Rolling-Horizon tương tác theo thanh trượt (γ, N).</li>
+</ul>
+<p>Cổng kiểm định <code>tools/check_m5.py</code> kiểm chứng thực thi toàn tuyến bằng <code>Streamlit AppTest</code>: 0 ngoại lệ, 0 cảnh báo, 0 ghi đĩa, xác nhận đủ 4 cờ trạng thái M1–M4 và kịch bản What-If 4 giám thị báo đúng <code>VÔ NGHIỆM</code>.</p>
+
+<h1>Tài liệu tham khảo</h1>
+<ol class="bib">
+  <li>F. Hanum, M. A. Romliyah, T. Bakhtiar. "Exam invigilators assignment problem: a goal programming approach." <em>Applied Mathematical Sciences</em>, 9(58):2871–2880, 2015.</li>
+  <li>H. Verplancke et al. "The (a)social exam invigilator assignment problem." <em>Journal of Scheduling</em>, 29(3):185–202, 2026.</li>
+  <li>I. Hanafi et al. "A mixed integer linear programming for the exam-invigilator assignment problem." <em>JOIV</em>, 8(2), 2024.</li>
+  <li>E. K. Burke et al. "The state of the art of nurse rostering." <em>Journal of Scheduling</em>, 7(6):441–499, 2004.</li>
+  <li>G. Pesant. "A regular language membership constraint for finite sequences of variables." <em>CP 2004</em>, LNCS 3258, pp. 482–495, Springer, 2004.</li>
+  <li>M.-C. Côté, B. Gendron, L.-M. Rousseau. "Grammar-based integer programming models for multiactivity shift scheduling." <em>Management Science</em>, 57(1):151–163, 2011.</li>
+  <li>K. H. Rosen. <em>Discrete Mathematics and Its Applications</em>, 8th ed., McGraw-Hill, 2019.</li>
+  <li>M. Huth, M. Ryan. <em>Logic in Computer Science</em>, 2nd ed., Cambridge University Press, 2004.</li>
+  <li>M. Ben-Ari. <em>Mathematical Logic for Computer Science</em>, 3rd ed., Springer, 2012.</li>
+  <li>A. Biere, M. Heule, H. van Maaren, T. Walsh (eds.). <em>Handbook of Satisfiability</em>, 2nd ed., IOS Press, 2021.</li>
+  <li>P. Linz. <em>An Introduction to Formal Languages and Automata</em>, 6th ed., Jones &amp; Bartlett, 2017.</li>
+  <li>J. E. Hopcroft, R. Motwani, J. D. Ullman. <em>Introduction to Automata Theory, Languages, and Computation</em>, 3rd ed., Pearson, 2006.</li>
+  <li>J. Matoušek, B. Gärtner. <em>Understanding and Using Linear Programming</em>, Springer, 2007.</li>
+  <li>G. L. Nemhauser, L. A. Wolsey. <em>Integer and Combinatorial Optimization</em>, Wiley, 1999.</li>
+  <li>F. R. Giordano, W. P. Fox, S. B. Horton. <em>A First Course in Mathematical Modeling</em>, 5th ed., Cengage, 2013.</li>
+  <li>S. Elaydi. <em>An Introduction to Difference Equations</em>, 3rd ed., Springer, 2005.</li>
+  <li>S. Sethi, G. Sorger. "A theory of rolling horizon decision making." <em>Annals of Operations Research</em>, 29:387–415, 1991.</li>
+</ol>
+
+<h1 class="pb">Phụ lục A: Xích Markov Thực nghiệm, Phân công &amp; Lệnh Kiểm chứng</h1>
+<table class="book">
+  <caption>Bảng A1: Ma trận đếm N và xác suất chuyển trạng thái P (1.898 bước chuyển thực tế, 73 × 26 ngày)</caption>
+  <thead><tr><th>Trạng thái hiện tại → kế tiếp</th><th class="num">Rest (-)</th><th class="num">Day (M/A)</th><th class="num">Night (N)</th><th class="num">Phân phối dừng π</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Rest (-)</strong></td><td class="num">1.098 (0.7636)</td><td class="num">320 (0.2225)</td><td class="num">20 (0.0139)</td><td class="num"><strong>0.752021</strong></td></tr>
+    <tr><td><strong>Day (M/A)</strong></td><td class="num">310 (0.7143)</td><td class="num">124 (0.2857)</td><td class="num">0 (0.0000)</td><td class="num"><strong>0.235619</strong></td></tr>
+    <tr><td><strong>Night (N)</strong></td><td class="num">20 (0.7692)</td><td class="num">2 (0.0769)</td><td class="num">4 (0.1538)</td><td class="num"><strong>0.012361</strong></td></tr>
+  </tbody>
+</table>
+
+<h2>Bộ lệnh tái tạo và tự kiểm định độc lập</h2>
+<pre>pip install -r requirements.txt
+python run_all.py --seed 43003334
+python m1_logic/sat_check.py
+python tools/check_m1.py
+python tools/check_m2.py
+python tools/check_m3.py --khong-chay
+python tools/check_m4.py
+python tools/check_m5.py
+streamlit run app/app.py</pre>
+<p><em>Chi tiết sổ đóng góp có chữ ký (20% × 5 thành viên) nằm trong <code>CONTRIBUTIONS.md</code>; nhật ký thiết kế D1–D20 nằm trong <code>DECISIONS.md</code>; khai báo AI chi tiết từng tệp (mức 0–4) nằm trong <code>README.md</code>; mã nguồn LaTeX đầy đủ của báo cáo này nằm tại <code>report/main.tex</code>.</em></p>
+
+</body>
+</html>
