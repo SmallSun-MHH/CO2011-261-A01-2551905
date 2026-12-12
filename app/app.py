@@ -299,7 +299,7 @@ def _inject_custom_css() -> None:
             border-radius: 10px;
             padding: 0.9rem 1.05rem;
             box-shadow: 0 1px 2px rgba(20, 25, 35, 0.035);
-            min-height: 8.25rem;
+            min-height: 7.25rem;
             height: 100%;
             display: flex;
             flex-direction: column;

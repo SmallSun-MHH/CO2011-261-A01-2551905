@@ -308,7 +308,6 @@ def render_plan_tab(
                             "y": {
                                 "field": "shifts",
                                 "type": "quantitative",
-                                "stack": None,
                                 "axis": {"tickMinStep": 1, "title": "Số ca trực"},
                             },
                             "color": {

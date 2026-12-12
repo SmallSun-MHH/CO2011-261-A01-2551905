@@ -93,9 +93,9 @@ def render_dynamics_tab(repo_root: Path) -> None:
     )
     k3.metric(
         "Độ trải tải 60 kỳ",
-        f"{cmp_s.get('closed_loop_cum_load_spread', 0)} ca",
-        f"Jain = 1.000 · Vòng mở: {cmp_s.get('open_loop_cum_load_spread', 60)} ca",
-        delta_color="normal",
+        f"{cmp_s.get('closed_loop_cum_load_spread', 0)} ca (Jain = 1.000)",
+        f"-100% so với Vòng mở ({cmp_s.get('open_loop_cum_load_spread', 60)} ca)",
+        delta_color="inverse",
     )
     k4.metric(
         "Hồi phục sau sốc",
