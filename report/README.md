@@ -1,5 +1,8 @@
 # Báo cáo, Slide Thuyết trình & Kịch bản Video (Module 5 / `submission`)
 
+- **Video thuyết trình (~30 phút, 5 thành viên & Live App Change):** [Google Drive — CO2011-261-A01-2551905](https://drive.google.com/file/d/1_FpGu7eXVwbGLAEfbyKuHqS31e5feQJF/view?usp=sharing)
+- **Ứng dụng Web Streamlit Cloud:** [https://co2011-iap-2551905.streamlit.app/](https://co2011-iap-2551905.streamlit.app/)
+
 Tất cả số liệu, bảng biểu và đồ thị trong thư mục `report/` đều khớp 100% với đầu ra tái lập từ:
 ```bash
 pip install -r requirements.txt && python run_all.py --seed $(cat data/seed.txt)
